@@ -25,7 +25,7 @@ export default function AddNotePage({ today, dispatch }) {
       return;
     }
     if (!question.trim()) {
-      setError({ field: 'question', message: 'Write a question, so we have something to ask you.' });
+      setError({ field: 'question', message: 'Write a question too.' });
       fields.question.focus();
       return;
     }
@@ -39,7 +39,7 @@ export default function AddNotePage({ today, dispatch }) {
   return (
     <ReadingPage title="Add a note" className="add-page">
       <h1>Add a note</h1>
-      <p className="lead">Write one thing you learned and the question it answers.</p>
+      <p className="lead">One thing you learned, and its question.</p>
       <div className="deck">
         <i className="under" />
         <i className="under" />
@@ -57,7 +57,7 @@ export default function AddNotePage({ today, dispatch }) {
           </li>
         ))}
       </ol>
-      <p className="note">In this demo a note stays until you refresh the page.</p>
+      <p className="note">In the demo, a refresh removes it.</p>
     </ReadingPage>
   );
 }

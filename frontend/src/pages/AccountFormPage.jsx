@@ -74,7 +74,7 @@ export default function AccountFormPage({ kind, onLoggedIn }) {
     <ReadingPage title={texts.title} className="account-page">
       <h1>{texts.title}</h1>
       <p className="lead">
-        {isNew ? 'An account keeps your own notes and their dates. It starts empty.' : 'Your notes and their dates are waiting.'}
+        {isNew ? 'Keep your own notes. It starts empty.' : 'Your notes are waiting.'}
       </p>
       <form className="sheet" onSubmit={handleSubmit} noValidate>
         <div className="field">
@@ -102,7 +102,7 @@ export default function AccountFormPage({ kind, onLoggedIn }) {
           />
           {isNew && (
             <p id="password-rule" className="note">
-              At least 8 characters, with a letter and a number.
+              8 or more characters, a letter, a number
             </p>
           )}
         </div>

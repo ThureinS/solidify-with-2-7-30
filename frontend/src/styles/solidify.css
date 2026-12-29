@@ -82,7 +82,7 @@ body:has(> #root > .solidify) {
   outline: none;
 }
 :where(.solidify) h1 {
-  font-size: clamp(30px, 3.6vw, 46px);
+  font-size: clamp(27px, 2.8vw, 38px);
   font-weight: 800;
   line-height: 1.1;
   letter-spacing: -0.02em;
@@ -357,12 +357,18 @@ body:has(> #root > .solidify) {
   font-weight: 500;
 }
 .solidify .card h2 {
-  font-size: clamp(24px, 2vw, 29px);
+  font-size: clamp(21px, 1.85vw, 27px);
   font-weight: 700;
   line-height: 1.22;
   letter-spacing: -0.015em;
   overflow-wrap: anywhere;
   text-wrap: pretty;
+}
+.solidify .card .long-text {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0;
 }
 .solidify .card > small,
 .solidify .typed-answer small {
@@ -531,7 +537,6 @@ body:has(> #root > .solidify) {
 
 .solidify .lead {
   max-width: 44em;
-  font-size: 18px;
 }
 .solidify .note {
   font-size: 15px;
@@ -677,6 +682,9 @@ body:has(> #root > .solidify) {
   display: block;
   font-size: 16px;
   line-height: 1.4;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .solidify .row-text {
   overflow-wrap: anywhere;
@@ -785,7 +793,8 @@ body:has(> #root > .solidify) {
   overflow-wrap: anywhere;
 }
 .solidify .note-sheet h1 {
-  font-size: clamp(26px, 3vw, 38px);
+  font-size: clamp(21px, 2.2vw, 30px);
+  line-height: 1.25;
 }
 .solidify .edit-note {
   display: grid;
@@ -829,9 +838,6 @@ body:has(> #root > .solidify) {
   max-width: 740px;
   margin-block: auto;
   padding-block: 20px 48px;
-}
-.solidify .add-page h1 {
-  font-size: clamp(28px, 3vw, 38px);
 }
 .solidify .add-page .lead {
   margin-top: 8px;
@@ -1194,11 +1200,11 @@ body:has(> #root > .solidify) {
   }
   .solidify .card {
     gap: 10px;
-    min-height: 0;
+    min-height: 250px;
     padding: 24px 28px;
   }
-  .solidify .card h2 {
-    font-size: 25px;
+  .solidify .card h2:not(.long-text) {
+    font-size: 24px;
   }
   .solidify .day b {
     height: 30px;
@@ -1309,7 +1315,7 @@ body:has(> #root > .solidify) {
   }
   .solidify .card {
     gap: 10px;
-    min-height: 0;
+    min-height: 264px;
     padding: 20px;
     border-radius: 22px;
   }
@@ -1317,7 +1323,8 @@ body:has(> #root > .solidify) {
     border-radius: 22px;
   }
   .solidify .answers .button {
-    flex: 1 1 100%;
+    flex: 1 1 0;
+    padding-inline: 12px;
   }
   .solidify .card-form .card-actions {
     flex-wrap: nowrap;
@@ -1459,10 +1466,11 @@ body:has(> #root > .solidify) {
   }
   .solidify .card {
     gap: 7px;
+    min-height: 238px;
     padding: 15px;
   }
   .solidify .card h2 {
-    font-size: 20.5px;
+    font-size: 20px;
   }
   .solidify .card-form {
     gap: 12px;
@@ -1481,9 +1489,19 @@ body:has(> #root > .solidify) {
 }
 
 @media (max-width: 350px) {
-  .solidify .card-form .button {
-    padding-inline: 6px;
+  .solidify .card-actions .button {
+    padding-inline: 8px;
     font-size: 15.5px;
+  }
+  .solidify .answers .button {
+    padding-inline: 8px;
+    font-size: 15px;
+  }
+  .solidify .answers small {
+    font-size: 13px;
+  }
+  .solidify .answers .remembered {
+    flex-grow: 1.3;
   }
   .solidify .skip-until,
   .solidify .pocket {

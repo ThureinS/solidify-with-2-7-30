@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { addDays, daysBetween, formatDate, inDays, plural, todayLocal } from '../dates';
+import { addDays, daysBetween, inDays, plural, todayLocal } from '../dates';
 import { answersOn, waitingNotes } from '../demo/reviewReducer';
 import { afterReview } from '../demo/schedule';
 import Pockets from '../components/Pockets';
@@ -14,15 +14,14 @@ function DoneForToday({ notes, today, answeredCount, onRestart }) {
 
   return (
     <div className="done">
-      <h1>You are done for today</h1>
+      <h1>Done for today</h1>
       <p>
-        {answeredCount > 0 && `You answered ${plural(answeredCount, 'note')}. `}
-        {nextDate &&
-          `The next question comes ${inDays(daysBetween(today, nextDate))}, on ${formatDate(nextDate)}.`}
+        {answeredCount > 0 && `${plural(answeredCount, 'note')} answered. `}
+        {nextDate && `More ${inDays(daysBetween(today, nextDate))}.`}
       </p>
       <div className="actions">
         <button type="button" className="button main" data-focus="next" onClick={onRestart}>
-          Start the demo again
+          Start again
         </button>
         <Link to="/notes/new" className="button">
           Add a note
@@ -77,7 +76,7 @@ export default function TodayPage({ state, dispatch }) {
   return (
     <main className="today" ref={page} tabIndex={-1}>
       <div className={`today-heading ${state.before ? 'has-news' : ''}`}>
-        {note && <h1 className="today-title">Solidify asks you about what you learned after 2, 7 and 30 days</h1>}
+        {note && <h1 className="today-title">Review after 2, 7 and 30 days</h1>}
         <div className="message">
           <span role="status">{message}</span>
           {state.before && (

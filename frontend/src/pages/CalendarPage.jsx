@@ -105,15 +105,15 @@ function MonthSheet({ month, firstMonth, lastMonth, facts, pickedDay, onMonth, o
       <p className="calendar-key">
         <span>
           <i className="calendar-day day-level-3" />
-          Notes you answered
+          Answered
         </span>
         <span>
           <i className="calendar-day day-to-come" />
-          Notes to come
+          To come
         </span>
         <span>
           <b>3</b>
-          Number of notes
+          Notes that day
         </span>
       </p>
     </section>
@@ -124,8 +124,8 @@ function PastDay({ date, today, history }) {
   const { remembered, forgot } = answersOn(history, date);
   const count = remembered + forgot;
   let result = '';
-  if (forgot > 0) result = `You remembered ${remembered} and forgot ${forgot}.`;
-  else if (count > 0) result = `You remembered ${count === 1 ? 'it' : 'all of them'}.`;
+  if (forgot > 0) result = `${remembered} remembered, ${forgot} forgotten.`;
+  else if (count > 0) result = 'All remembered.';
   return (
     <>
       <h2>{date === today ? 'Today' : formatLongDate(date)}</h2>
@@ -144,7 +144,7 @@ function ComingDay({ date, today, notes }) {
     <>
       <h2>{formatLongDate(date)}</h2>
       <p>
-        We ask you {plural(due.length, 'note')} {inDays(daysBetween(today, date))}.
+        {plural(due.length, 'note')} {inDays(daysBetween(today, date))}
       </p>
       <ul className="day-list">
         {due.slice(0, MOST_NOTES_IN_DETAILS).map((note) => (
@@ -241,7 +241,7 @@ export default function CalendarPage({ state, view, onView }) {
     <ReadingPage title="Calendar">
       <h1>Calendar</h1>
       <p className="lead">
-        You answered {plural(total, 'note')} since {monthName(firstMonth)}. If you miss a day, your notes wait for you.
+        {plural(total, 'note')} answered since {monthName(firstMonth)}
       </p>
       <div className="calendar" ref={page}>
         <MonthSheet
@@ -266,7 +266,7 @@ export default function CalendarPage({ state, view, onView }) {
                   Answer {plural(waitingCount, 'note')}
                 </Link>
               ) : (
-                <p>You are done for today.</p>
+                <p>Done for today.</p>
               )}
               <ComingUp today={today} coming={coming} onPick={pickDay} />
             </>
@@ -287,7 +287,7 @@ export default function CalendarPage({ state, view, onView }) {
           />
         ))}
       </section>
-      <p className="note">The days before today are sample numbers.</p>
+      <p className="note">Past days are sample numbers.</p>
     </ReadingPage>
   );
 }

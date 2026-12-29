@@ -66,7 +66,7 @@ function NoteIsGone() {
   return (
     <ReadingPage title="This note is gone">
       <h1>This note is gone</h1>
-      <p>It was deleted, or the demo started again.</p>
+      <p>It was deleted, or the demo restarted.</p>
       <div>
         <Link to="/notes" className="button main">
           All notes

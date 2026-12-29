@@ -1,12 +1,15 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { daysAgo, daysBetween, formatDate, inDays } from '../dates';
+import { daysAgo, daysBetween, inDays } from '../dates';
+
+// A long text gets smaller letters, so it does not fill the whole card.
+const LONG_TEXT = 90;
 
 function lastSeen(note, today) {
   const answered = note.reviews.filter((review) => review.result === 'REVIEWED');
   return answered.length > 0
-    ? `You last answered this ${daysAgo(daysBetween(answered.at(-1).date, today))}.`
-    : `You learned this ${daysAgo(daysBetween(note.dateAdded, today))}.`;
+    ? `Last answered ${daysAgo(daysBetween(answered.at(-1).date, today))}`
+    : `Learned ${daysAgo(daysBetween(note.dateAdded, today))}`;
 }
 
 // The card has two sides. Front: the question. Back: the note and the two
@@ -27,6 +30,7 @@ export default function ReviewCard({
 }) {
   const [draft, setDraft] = useState('');
   const showsBack = isOpen || !note.question;
+  const mainText = showsBack ? note.text : note.question;
 
   function preview(action) {
     return {
@@ -38,7 +42,7 @@ export default function ReviewCard({
   }
 
   let introduction = lastSeen(note, today);
-  if (isSecondTry) introduction = 'You forgot this one earlier today. Try it once more.';
+  if (isSecondTry) introduction = 'Try this one once more';
   if (isOpen) introduction = note.question;
 
   return (
@@ -54,11 +58,13 @@ export default function ReviewCard({
           {typedAnswer}
         </div>
       )}
-      {isOpen && <small>Your note</small>}
-      <h2 id="card-text">{showsBack ? note.text : note.question}</h2>
+      {isOpen && typedAnswer && <small>Your note</small>}
+      <h2 id="card-text" className={mainText.length > LONG_TEXT ? 'long-text' : ''}>
+        {mainText}
+      </h2>
       {!note.question && (
         <p>
-          This note has no question yet.{' '}
+          No question yet.{' '}
           <Link to={`/notes/${note.id}`} state={{ isEditing: true }}>
             Write one
           </Link>
@@ -75,16 +81,16 @@ export default function ReviewCard({
             onClick={onRemembered}
             {...preview('remembered')}
           >
-            I remembered it
+            Remembered
             <small>
               {afterRemembered.isComplete
-                ? 'This was the last review'
-                : `See it again ${inDays(daysBetween(today, afterRemembered.nextReviewDate))}, on ${formatDate(afterRemembered.nextReviewDate)}`}
+                ? 'Last review'
+                : `Again ${inDays(daysBetween(today, afterRemembered.nextReviewDate))}`}
             </small>
           </button>
           <button type="button" className="button forgot" onClick={onForgot} {...preview('forgot')}>
-            I forgot it
-            <small>Learn it again today</small>
+            Forgot
+            <small>Again today</small>
           </button>
         </div>
       ) : (
@@ -121,7 +127,7 @@ export default function ReviewCard({
                 </svg>
               )}
               {isSecondTry ? (
-                'That is enough for today'
+                'Enough for today'
               ) : (
                 <span>
                   Skip <span className="skip-until">until tomorrow</span>

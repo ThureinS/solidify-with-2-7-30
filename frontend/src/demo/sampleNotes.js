@@ -8,52 +8,27 @@ const GAPS = [FIRST_GAP, SECOND_GAP, LAST_GAP];
 
 // [question, note, reviews done, days until the next one (negative = late)]
 const FIXED_NOTES = [
-  [
-    'What does a database index make faster, and what does it make slower?',
-    'A database index speeds up reads but slows down every write.',
-    0,
-    0,
-  ],
-  [
-    'How do git rebase and git merge treat your commit history?',
-    'git rebase rewrites commits. git merge keeps both histories.',
-    1,
-    -1,
-  ],
-  [
-    'What do Docker containers share with the machine they run on?',
-    'Docker containers share the kernel of the host machine.',
-    2,
-    0,
-  ],
-  ['Where does Redis keep its data?', 'Redis is a key-value store that keeps its data in memory.', 0, 0],
+  ['What does a database index slow down?', 'An index speeds up reads but slows down writes.', 0, 0],
+  ['How do git rebase and git merge differ?', 'Rebase rewrites commits. Merge keeps them.', 1, -1],
+  ['What do Docker containers share?', 'They share the kernel of the host.', 2, 0],
+  ['Where does Redis keep its data?', 'Redis keeps its data in memory.', 0, 0],
   // A note from before questions existed. It is shown to read.
-  [null, 'HTTP 409 means the request conflicts with the current state.', 0, 0],
-  [
-    'What happens to the other writes when one write in a transaction fails?',
-    'A transaction saves all of its writes or none of them.',
-    1,
-    4,
-  ],
-  [
-    'What is the difference between hashing and encryption?',
-    'Hashing is one way. Encryption can be reversed.',
-    1,
-    5,
-  ],
+  [null, 'HTTP 409 means a conflict with the current state.', 0, 0],
+  ['What if one write in a transaction fails?', 'Then none of its writes are saved.', 1, 4],
+  ['How do hashing and encryption differ?', 'Hashing is one way. Encryption can be reversed.', 1, 5],
   ['When does a control need an ARIA label?', 'ARIA labels name a control that has no visible text.', 2, 17],
   ['What does a 304 answer tell the browser?', '304 means the copy in the browser cache is still good.', 0, 1],
   ['What does git stash do with your changes?', 'git stash puts unfinished changes aside and cleans the folder.', 0, 2],
   ['Why is a password hash salted?', 'A salt makes equal passwords get different hashes.', 0, 2],
   ['What does the event loop run first, promises or timers?', 'Waiting promise callbacks run before the next timer.', 0, 2],
-  ['What is the difference between null and undefined?', 'undefined means no value was set. null is set on purpose.', 1, 1],
+  ['How do null and undefined differ?', 'undefined: never set. null: set on purpose.', 1, 1],
   ['What does a foreign key prevent?', 'A foreign key stops rows that point to nothing.', 1, 3],
   ['When does useEffect run its cleanup?', 'Cleanup runs before the next effect and when the component leaves.', 1, 4],
   ['What does HTTPS hide from the network?', 'HTTPS hides the content and the path, but not the host name.', 1, 5],
   ['Which index column comes first in a two-column index?', 'Put the column you always filter by first.', 1, 5],
   ['What makes a request idempotent?', 'Sending it twice leaves the same result as sending it once.', 1, 6],
   ['How does a left join treat rows without a match?', 'A left join keeps them and fills the other side with null.', 1, 6],
-  ['What does the unknown type in TypeScript force you to do?', 'You must check an unknown value before you use it.', 1, 3],
+  ['What does the unknown type force you to do?', 'Check the value before you use it.', 1, 3],
   ['What is a race condition?', 'The result depends on which of two actions finishes first.', 2, 9],
   ['What does rem measure?', '1 rem is the font size of the root element.', 2, 10],
   ['Why should a list endpoint use pages?', 'Pages keep the answer small when the table grows.', 2, 12],
@@ -70,22 +45,13 @@ const FIXED_NOTES = [
 
 // [question, note, reviews done, days until the next one]
 const ADAPTIVE_NOTES = [
-  [
-    'When would you use CSS Grid, and when Flexbox?',
-    'CSS Grid places items in two dimensions. Flexbox works in one.',
-    2,
-    0,
-  ],
+  ['When do you use Grid, and when Flexbox?', 'Grid for two dimensions. Flexbox for one.', 2, 0],
   ['Why does React ask for a key on list items?', 'React keys tell siblings apart between two renders.', 3, 6],
 ];
 
 // [question, note, days since the last review]
 const FINISHED_NOTES = [
-  [
-    'What can a closure still use after its function has returned?',
-    'A closure keeps the variables of the scope that made it.',
-    9,
-  ],
+  ['What does a closure keep?', 'The variables of the scope that made it.', 9],
   [
     'Who enforces CORS, the browser or the server?',
     'CORS is enforced by the browser, not by the server.',

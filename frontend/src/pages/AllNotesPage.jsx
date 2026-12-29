@@ -85,7 +85,7 @@ export default function AllNotesPage({ notes, today, view, onView }) {
   return (
     <ReadingPage title="All notes">
       <h1>All notes</h1>
-      <p className="lead">These are sample notes. Change them as you like: a refresh brings them back.</p>
+      <p className="lead">Sample notes. A refresh resets them.</p>
       <div className="list-tools">
         <Link to="/notes/new" className="button main">
           Add a note

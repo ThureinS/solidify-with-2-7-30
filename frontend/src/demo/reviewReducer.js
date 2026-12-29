@@ -1,4 +1,4 @@
-import { addDays, daysBetween, formatDate, inDays } from '../dates';
+import { addDays, formatDate } from '../dates';
 import { isDue } from '../notes';
 import { sampleHistory, withNoteReviews } from './sampleHistory';
 import { sampleNotes } from './sampleNotes';
@@ -19,7 +19,7 @@ export function startDemo(today) {
     nextNoteNumber: 1, // for the ids of the notes that the visitor adds
     noteIsOpen: false, // true after "Show my note"
     typedAnswer: '',
-    message: 'These are sample notes. Answer one and see on which day it comes back.',
+    message: 'These are sample notes. Try one.',
     landedOn: null, // the date, or 'finished', where the last card went
     wentBack: false, // the last card was forgotten and is under the deck again
     before: null, // the state that "undo" returns to
@@ -80,25 +80,21 @@ function answer(state, remembered) {
   };
 
   const { isComplete, nextReviewDate } = { ...note, ...changes };
-  const day = formatDate(nextReviewDate);
   if (!remembered) {
-    const message =
-      waitingNotes(next).length > 1
-        ? `We will ask you again later today, then on ${day}.`
-        : `Try it again now. Then it comes back on ${day}.`;
+    const message = waitingNotes(next).length > 1 ? 'Again later today.' : 'Try it again now.';
     return { ...next, message, landedOn: null, wentBack: true };
   }
   if (isComplete) {
     return {
       ...next,
-      message: 'That was the last review. This note is finished.',
+      message: 'This note is finished.',
       landedOn: 'finished',
       wentBack: false,
     };
   }
   return {
     ...next,
-    message: `Good. We will ask you again on ${day}, ${inDays(daysBetween(today, nextReviewDate))}.`,
+    message: `Good. Again on ${formatDate(nextReviewDate)}.`,
     landedOn: nextReviewDate,
     wentBack: false,
   };
@@ -113,7 +109,7 @@ function skip(state) {
     return {
       ...next,
       forgottenIds: state.forgottenIds.filter((id) => id !== note.id),
-      message: `Enough for today. It comes back on ${formatDate(note.nextReviewDate)}.`,
+      message: `Again on ${formatDate(note.nextReviewDate)}.`,
       landedOn: note.nextReviewDate,
     };
   }
@@ -121,7 +117,7 @@ function skip(state) {
   return {
     ...next,
     notes: changeNote(state.notes, note.id, { ...afterSkip(state.today), reviews: withReview(note, review) }),
-    message: 'Skipped. We will ask you tomorrow.',
+    message: 'Skipped until tomorrow.',
     landedOn: addDays(state.today, 1),
   };
 }
@@ -145,7 +141,7 @@ function addNote(state, { question, text }) {
   return change(
     state,
     { notes: [...state.notes, note], nextNoteNumber: state.nextNoteNumber + 1 },
-    `Added. We will ask you on ${formatDate(note.nextReviewDate)}, in 2 days.`,
+    `Added for ${formatDate(note.nextReviewDate)}.`,
   );
 }
 
@@ -169,7 +165,7 @@ function startOver(state, id, mode) {
       notes: changeNote(state.notes, id, startOfLife(mode ?? note.mode, state.today, note.finalIntervalDays)),
       forgottenIds: state.forgottenIds.filter((forgottenId) => forgottenId !== id),
     },
-    'The dates start again from today. The history stays.',
+    'Started over today.',
   );
 }
 
