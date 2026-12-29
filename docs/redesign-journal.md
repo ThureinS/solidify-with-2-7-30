@@ -473,3 +473,28 @@ Each entry has these parts, where there is something to say:
 **Explain it yourself**
 1. Why is it useful to change only one thing at a time?
 2. The old version does not know the two new columns. Why does it not fail when it reads a note?
+
+## 2026-12-30, 01:57: Launch step 4, the redesign is live (`bf33c26`)
+
+**Question**: does the new version work for a visitor on the real address?
+
+**Did, in this order**
+1. Compared the settings (environment variables) that the old and the new code read. The only new ones are for tests, so Vercel needed nothing.
+2. Asked Thurein for a yes, because a push to `main` is the launch.
+3. Pushed `redesign`, then the same commit to `main`: `git push origin redesign:main`. No merge commit, and no need to check out `main`.
+4. Within a minute both Vercel projects said "Deployment has completed".
+5. Ran the demo tests of `frontend/e2e/` against the live address, and one more test: open ten addresses directly, reload a note, and collect every error of the console and every failed request.
+6. Asked the API whether it accepts requests from the live page (CORS), and whether it refuses a request without a sign-in.
+
+**Why**
+- The browser tests already existed. With another address they check the live site too, so there was little to write.
+- Only the demo tests ran there. The signed-in tests empty an account and would write into the live database.
+
+**Checked**: 20 tests pass, in Chromium on a desktop size and in WebKit on an iPhone size, with axe. No errors in the console, no failed request, and the demo sends nothing to the API. CI passes on `main`. Not checked here: everything after "Sign in". That is Thurein's part of step 5.
+
+**Went wrong**: nothing on the site. CI on `main` finished only after Vercel had deployed. Vercel does not wait for it. It was safe this time, because the same code had passed on `redesign` before.
+
+**Explain it yourself**
+1. Vercel deploys without waiting for CI. When is that dangerous, and what did we do so that it was not?
+2. Why must the signed-in tests never run against the live site?
+3. What is CORS, and why does a page on one address need permission to call an API on another?

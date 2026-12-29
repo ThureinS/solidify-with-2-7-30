@@ -31,11 +31,11 @@ unset DATABASE_URL_UNPOOLED
 - [x] Sign in on the live site, which is still the old version. The notes are there. Done on 2026-12-30.
 
 ## 4. The code (Claude, after a yes from Thurein)
-- [ ] `main` moves to the last commit of `redesign` (a fast-forward, no merge commit) and is pushed.
-- [ ] Both Vercel projects say "Ready". For a minute the new pages can meet the old API. The demo does not need the API; signed-in pages may show an error until both are ready.
+- [x] `main` moves to the last commit of `redesign` (a fast-forward, no merge commit) and is pushed. Done on 2026-12-30, 01:57, commit `bf33c26`.
+- [x] Both Vercel projects say "Ready". For a minute the new pages can meet the old API. The demo does not need the API; signed-in pages may show an error until both are ready.
 
 ## 5. Checks on the live site
-- [ ] Claude, without an account: the title is Solidify, a sample note can be answered, every page opens directly by its address, `/api/v1/health` answers, no errors in the console, on a desktop and a phone size.
+- [x] Claude, without an account: the title is Solidify, a sample note can be answered, every page opens directly by its address, `/api/v1/health` answers, no errors in the console, on a desktop and a phone size.
 - [ ] Thurein, with the own account: sign in, the old notes are there, add a note with a question, answer it, undo, delete it, restore it.
 
 ## If something is wrong
