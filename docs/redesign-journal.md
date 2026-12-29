@@ -457,3 +457,19 @@ Each entry has these parts, where there is something to say:
 **Explain it yourself**
 1. Which of the two commands could you run ten times without a worry, and why?
 2. What does a health check that never asks the database hide?
+
+## 2026-12-30: Launch step 3, the old version on the new database
+
+**Question**: did the migration disturb the version that people use now?
+
+**Did**: Thurein signed in on the live site, which is still the old version, and looked at the old notes. All of them are there.
+
+**Why**: between the migration and the new code there is a pause on purpose. If something is broken now, the cause can only be the migration. With both at once, there would be two suspects.
+
+**Checked**: reading, by Thurein, on the live site. Writing with the old version was tried only in the rehearsal at home.
+
+**Went wrong**: nothing.
+
+**Explain it yourself**
+1. Why is it useful to change only one thing at a time?
+2. The old version does not know the two new columns. Why does it not fail when it reads a note?

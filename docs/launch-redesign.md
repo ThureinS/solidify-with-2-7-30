@@ -28,7 +28,7 @@ unset DATABASE_URL_UNPOOLED
 - A timeout on the first try is normal: the database was asleep. Run it again.
 
 ## 3. The live site still works
-- [ ] Sign in on the live site, which is still the old version. The notes are there.
+- [x] Sign in on the live site, which is still the old version. The notes are there. Done on 2026-12-30.
 
 ## 4. The code (Claude, after a yes from Thurein)
 - [ ] `main` moves to the last commit of `redesign` (a fast-forward, no merge commit) and is pushed.
