@@ -1,0 +1,51 @@
+import process from 'node:process';
+import { defineConfig, devices } from '@playwright/test';
+
+// Browser tests: `npm run test:e2e`. They use the built front end, the real API
+// and a real Postgres, so they need a database on this computer. The seed
+// script empties the account demo@example.com in it.
+const databaseUrl = process.env.E2E_DATABASE_URL || 'postgresql://postgres:postgres@localhost:5432/solidify_e2e';
+if (!['localhost', '127.0.0.1'].includes(new URL(databaseUrl).hostname)) {
+  throw new Error('E2E_DATABASE_URL must be a database on this computer');
+}
+
+// The API allows 100 requests a minute and 10 sign-ins in 15 minutes from one
+// address. One run of all tests stays below both (about 75 and 6).
+
+// Not the ports of the dev servers, so both can run at the same time.
+const API = 'http://localhost:3100/api/v1';
+const SITE = 'http://localhost:4173';
+
+export default defineConfig({
+  testDir: './e2e',
+  testMatch: '*.e2e.js',
+  forbidOnly: Boolean(process.env.CI),
+  reporter: 'list',
+  use: { baseURL: SITE, trace: 'retain-on-failure' },
+  projects: [
+    { name: 'desktop', use: { browserName: 'chromium', viewport: { width: 1440, height: 900 } } },
+    { name: 'phone', use: { ...devices['iPhone 14'] } }, // WebKit, the engine of Safari
+  ],
+  webServer: [
+    {
+      name: 'API',
+      command: 'npx prisma migrate deploy && node prisma/seed.js && node src/server.js',
+      cwd: '..',
+      url: `${API}/health`,
+      env: {
+        DATABASE_URL: databaseUrl,
+        DATABASE_URL_UNPOOLED: databaseUrl,
+        JWT_SECRET: 'only-for-tests',
+        CORS_ORIGIN: SITE,
+        REDIS_URL: '', // no Redis
+        PORT: '3100',
+      },
+    },
+    {
+      name: 'Site',
+      command: 'npm run build && npm run preview -- --port 4173 --strictPort',
+      url: SITE,
+      env: { VITE_API_URL: API },
+    },
+  ],
+});

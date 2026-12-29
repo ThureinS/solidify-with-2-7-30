@@ -44,17 +44,21 @@ function DayCell({ date, facts, isPicked, onPick }) {
         {isToday && <span className="not-narrow">Today</span>}
         <span className={isToday ? 'narrow-only' : undefined}>{dayNumber}</span>
       </span>
-      {count > 0 && <b>{count}</b>}
+      {/* A screen reader reads "5 December: 2 notes answered". */}
+      <span className="visually-hidden">
+        {isToday && `${dayNumber} `}
+        {monthName(date)}: {plural(count, 'note')} {date > facts.today ? 'to answer' : 'answered'}
+      </span>
+      {count > 0 && <b aria-hidden="true">{count}</b>}
     </>
   );
-  if (count === 0 && !isToday) return <div className="calendar-day">{content}</div>;
+  if (count === 0 && !isToday) return <div className="calendar-day">{dayNumber}</div>;
   return (
     <button
       type="button"
       className={`calendar-day ${look}`}
       data-date={date}
       aria-pressed={isPicked}
-      aria-label={`${formatLongDate(date)}: ${plural(count, 'note')} ${date > facts.today ? 'to answer' : 'answered'}`}
       onClick={() => onPick(date)}
     >
       {content}
@@ -187,17 +191,17 @@ function SmallMonth({ month, facts, isShown, onClick }) {
   const sum = (part) => part.reduce((total, { count }) => total + count, 0);
   const answered = sum(days.filter(({ date }) => date <= facts.today));
   const toCome = sum(days.filter(({ date }) => date > facts.today));
-  const name = monthName(month);
+  const isToCome = month > facts.today;
   return (
     <button
       type="button"
       aria-pressed={isShown}
-      aria-label={`${name} ${month.slice(0, 4)}: ${answered} answered, ${toCome} to come`}
       onClick={onClick}
     >
       <span>
-        <b>{name.slice(0, 3)}</b>
-        <small>{plural(month > facts.today ? toCome : answered, 'note')}</small>
+        <b>{monthName(month).slice(0, 3)}</b>
+        <small>{plural(isToCome ? toCome : answered, 'note')}</small>
+        <span className="visually-hidden">{isToCome ? 'to come' : 'answered'}</span>
       </span>
       <span className="small-month">
         {Array.from({ length: emptyDaysBefore(month) }, (_, i) => (

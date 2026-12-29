@@ -85,7 +85,7 @@ export default function UsersPage({ token, me }) {
                     type="button"
                     className="button"
                     data-user={user.id}
-                    aria-label={`Allow ${user.email} again`}
+                    aria-label={`Allow again: ${user.email}`}
                     onClick={() => change(user, false)}
                   >
                     Allow again

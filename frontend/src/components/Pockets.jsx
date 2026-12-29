@@ -46,14 +46,9 @@ export default function Pockets({ counts, finishedCount, today, landedOn, aimedA
     return { ...pocket, dates, total };
   });
 
-  const summary = pockets.map(({ days, total }) => `${plural(total, 'note')} in ${days} days`).join(', ');
-
   return (
-    <Link
-      to="/calendar"
-      className="pockets"
-      aria-label={`Coming up: ${summary}, ${finishedCount} finished. Open the calendar.`}
-    >
+    <Link to="/calendar" className="pockets">
+      <span className="visually-hidden">Calendar, coming up:</span>
       {pockets.map((pocket) => (
         <span key={pocket.days} className={`slot ${isInPocket(aimedAt, pocket) ? 'slot-aimed' : ''}`}>
           <CardEdges count={pocket.total} hasNewCard={isInPocket(landedOn, pocket)} />
@@ -70,7 +65,8 @@ export default function Pockets({ counts, finishedCount, today, landedOn, aimedA
                   : ` by ${formatDate(pocket.dates.at(-1))}`}
               </span>
             </small>
-            <span className="days">
+            {/* The single days are in the calendar, where each one is a button. */}
+            <span className="days" aria-hidden="true">
               {pocket.dates.map((date) => (
                 <span
                   key={date}
