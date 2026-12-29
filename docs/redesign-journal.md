@@ -291,3 +291,59 @@ Each entry has these parts, where there is something to say:
 **Explain it yourself**
 1. Why is a preview that shares the live database more dangerous than no preview?
 2. What would have to be true before previews can be turned on again?
+
+## 2026-12-30, 01:29: The first push, and CI on GitHub
+
+**Question**: does the branch work on a computer that is not ours, and does Vercel leave it alone?
+
+**Did, in this order**
+1. Looked for passwords and keys in all changes of the branch, because the repository is public. Only the made-up ones for tests are there.
+2. Pushed `redesign` (15 commits, up to `80c7692`).
+3. Asked GitHub for the deployments of that commit, and read the CI run.
+
+**Checked**
+- Vercel made no deployment. The setting from the last entry works.
+- Both CI jobs passed at the first try: unit tests, database tests, lint, build and browser tests.
+
+**Explain it yourself**
+1. Why look for secrets before a push, and why is deleting one in the next commit not enough?
+2. Tests passed on this computer. What can CI still find?
+
+## 2026-12-30: Words of a search do not go into the log
+
+**Question**: what does the server write down about a person?
+
+**Did**: the request log shows the path without the part after "?".
+
+**Why**: an automatic security check after the push pointed at the search. It sends the words in the address, `GET /items?q=...`, and the log printed the whole address. So words from private notes would have stood in the server's log.
+- Not chosen: sending the search with POST. It keeps the words out of every address, but a search only reads, and GET says that.
+- Still open: Vercel keeps its own request log, and that one was not looked at.
+
+**Checked**: the test came first. It failed ("not to contain 'my-private-words'"), then the log was changed, then it passed. A test that has never failed proves little.
+
+**Went wrong**: the log is older than the search. When milestone 3 put words from notes into an address for the first time, nobody asked who else reads addresses.
+
+**Explain it yourself**
+1. Where else can an address end up, besides this log?
+2. Why write the test before the fix?
+
+## 2026-12-30: The launch, played through at home
+
+**Question**: can the migration go live while people use the old version?
+
+**Did, in this order**
+1. Unpacked the live version (`main`) in a temporary folder, next to the new one.
+2. A script made an empty local database with the old structure, started the old API and used every call of it.
+3. It ran the migration **while the old API was running**, compared the existing rows before and after, and used every old call again.
+4. It started the new API on the same data, then went back to the old one.
+5. Wrote the steps down in `docs/launch-redesign.md`.
+
+**Why**: the plan said "the old code keeps working with the new columns". That was a conclusion from reading the code. Now it was tried.
+
+**Checked**: everything passed. A person who is signed in stays signed in. Not checked: Neon itself, which sits behind a pooler and falls asleep.
+
+**Went wrong**: the first run showed 43 failures, all with "Missing Authorization header". The app was fine. The script expected a token from "register", and only "sign in" gives one. When everything fails with the same message, look at the test first.
+
+**Explain it yourself**
+1. Why database first and code second? What would a person see the other way round?
+2. Going back means the old code, but not the old database. Why?

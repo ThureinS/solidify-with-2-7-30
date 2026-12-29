@@ -46,6 +46,9 @@ const allowedOrigins = (process.env.CORS_ORIGIN || 'http://localhost:5173')
 // Each preflight is a full round trip to the server (U19).
 app.use(cors({ origin: allowedOrigins, maxAge: 600 }));
 
+// The log gets the path without the part after "?". A search puts words from
+// somebody's own notes there (GET /items?q=...).
+morgan.token('url', (req) => req.originalUrl.split('?')[0]);
 app.use(morgan('dev'));
 app.use(express.json({ limit: '64kb' }));
 app.use(generalRateLimit);

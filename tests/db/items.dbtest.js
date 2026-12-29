@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import request from 'supertest';
-import { afterAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import app from '../../src/app.js';
 import prisma from '../../src/lib/prisma.js';
 import jwt from '../../src/lib/jwt.js';
@@ -229,5 +229,20 @@ describe('the notes of another person', () => {
     expect((await call('post', `/${note.id}/undo`, undefined, stranger)).status).toBe(404);
     await call('delete', `/${note.id}`);
     expect((await call('post', `/${note.id}/restore`, undefined, stranger)).status).toBe(404);
+  });
+});
+
+describe('request log', () => {
+  it('shows the path, but not what a person searched for', async () => {
+    const write = vi.spyOn(process.stdout, 'write').mockReturnValue(true);
+    let log;
+    try {
+      await call('get', '?q=my-private-words');
+      log = write.mock.calls.map(([line]) => String(line)).join('');
+    } finally {
+      write.mockRestore();
+    }
+    expect(log).toContain('/api/v1/items');
+    expect(log).not.toContain('my-private-words');
   });
 });
