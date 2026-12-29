@@ -3,9 +3,8 @@
 /* The redesign. Every rule starts at .solidify, so the signed-in pages that
    still have the old look are not touched (they move over in milestone 4). */
 
-/* 1. Colours. Two palettes, one layout. Mint has one green on every page. In
-   Red, Today is a full field of red and the reading pages are light. */
-.solidify[data-colours='mint'] {
+/* 1. Colours: one green ground, white cards, red pockets. */
+.solidify {
   --ink: #10231b;
   --on-ink: #fff;
   --background: #a9ddc8;
@@ -34,45 +33,9 @@
   --on-level-4: #fff;
 }
 
-.solidify[data-colours='red'] {
-  --ink: #fff;
-  --on-ink: #a3140a;
-  --background: #d4261a;
-  --hover: #b51d11;
-  --main-hover: #ffe3de;
-  --tab-track: #b01a0f;
-  --logo-back: #ffc9c1;
-
-  --dark: #2a0805;
-  --accent: #c21a0e;
-  --tint: #ffd9d2;
-  --under-1: #ffc9c1;
-  --under-2: #ffe3de;
-  --pocket: #8f1208;
-  --day: #a8200f;
-  --new: #ffd34d;
-  --remembered: #ffd34d;
-  --on-remembered: #2a0805;
-  --line: #0000001f;
-  --quiet: #5b4b48;
-  --empty-day: #fff3f0;
-  --level-1: #ffedb5;
-  --level-2: #ffd34d;
-  --level-3: #f9b02a;
-  --level-4: #e58b00;
-  --on-level-4: #2a0805;
-}
-
-.solidify[data-colours='red'][data-page='reading'] {
-  --background: #ffe9e4;
-}
-
 /* The page behind the app, seen when a phone scrolls past the end. */
 body:has(> #root > .solidify) {
   background: #a9ddc8;
-}
-body:has(> #root > .solidify[data-colours='red']) {
-  background: #d4261a;
 }
 
 /* 2. Base */
@@ -286,45 +249,12 @@ body:has(> #root > .solidify[data-colours='red']) {
   line-height: 1;
 }
 
-.solidify .top-actions {
-  justify-self: end;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
 .solidify .join {
+  justify-self: end;
   min-height: 44px;
   padding-inline: 20px;
   border-radius: 99px;
   white-space: nowrap;
-}
-.solidify .colour-button {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  min-height: 44px;
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: pointer;
-}
-.solidify .colour-button span {
-  width: 24px;
-  height: 24px;
-  border: 2px solid var(--ink);
-  border-radius: 50%;
-  background: linear-gradient(135deg, #a9ddc8 50%, #d4261a 50%);
-}
-/* In Red the header stays red on the light reading pages. */
-.solidify[data-colours='red'][data-page='reading'] .top-bar {
-  background: #d4261a;
-}
-.solidify[data-colours='red'][data-page='reading'] main {
-  --ink: var(--dark);
-  --on-ink: #fff;
-  --hover: var(--tint);
-  --main-hover: var(--accent);
-  color: var(--ink);
 }
 
 /* 4. Today: the title and the card stand in the middle of the free space, the
@@ -387,7 +317,6 @@ body:has(> #root > .solidify[data-colours='red']) {
   animation: solidify-tuck 0.6s ease-out;
 }
 
-/* The card is white in both palettes, so it brings its own ink. */
 .solidify .card {
   --ink: var(--dark);
   --on-ink: #fff;
@@ -402,9 +331,6 @@ body:has(> #root > .solidify[data-colours='red']) {
   background: #fff;
   box-shadow: 0 12px 36px #0003;
   color: var(--ink);
-}
-.solidify[data-colours='red'] .card {
-  --main-hover: var(--accent);
 }
 .solidify .card-dealt {
   animation: solidify-deal 0.35s ease-out;
@@ -1273,10 +1199,10 @@ body:has(> #root > .solidify[data-colours='red']) {
   }
 }
 
-/* A phone: the tabs become a bar at the bottom. */
+/* A phone: the same rounded tabs, at the bottom near the thumb. */
 @media (max-width: 760px) {
   .solidify {
-    padding-bottom: 66px;
+    padding-bottom: 74px;
   }
   .solidify .top-bar {
     display: flex;
@@ -1293,15 +1219,14 @@ body:has(> #root > .solidify[data-colours='red']) {
   }
   .solidify .tabs {
     position: fixed;
-    inset: auto 0 0;
+    inset: auto 10px 10px;
     z-index: 8;
-    padding: 6px 8px 8px;
-    border-radius: 0;
-    background: #fff;
+    padding: 5px;
+    border-radius: 24px;
+    /* The second shadow is a green ground: no text shows under the bar. */
     box-shadow:
-      0 -1px 0 #0002,
-      0 -8px 24px #00000014;
-    color: var(--dark);
+      0 4px 14px #10231b33,
+      0 26px 0 10px var(--background);
   }
   .solidify .tabs a {
     position: relative;
@@ -1311,16 +1236,13 @@ body:has(> #root > .solidify[data-colours='red']) {
     gap: 2px;
     min-height: 52px;
     padding: 0 2px;
-    border-radius: 12px;
+    border-radius: 19px;
     font-size: 13px;
     line-height: 1.2;
   }
   .solidify .tabs a:focus-visible {
     outline-color: var(--dark);
     outline-offset: -3px;
-  }
-  .solidify .tabs a[aria-current] {
-    background: var(--tint);
   }
   .solidify .tabs svg {
     display: block;
@@ -1368,6 +1290,7 @@ body:has(> #root > .solidify[data-colours='red']) {
   }
   .solidify .card-actions .quiet {
     min-height: 46px;
+    padding-inline: 10px;
   }
   .solidify .message {
     min-height: 58px;
@@ -1403,7 +1326,7 @@ body:has(> #root > .solidify[data-colours='red']) {
     border-radius: 20px;
   }
   .solidify .toast {
-    bottom: 78px;
+    bottom: 84px;
     justify-content: space-between;
     width: calc(100vw - 32px);
   }
@@ -1458,6 +1381,13 @@ body:has(> #root > .solidify[data-colours='red']) {
 
 /* A short phone: both answers must stay above the tab bar. */
 @media (max-width: 760px) and (max-height: 700px) {
+  .solidify .tabs {
+    bottom: 6px;
+    padding: 4px;
+  }
+  .solidify .tabs a {
+    min-height: 48px;
+  }
   .solidify .top-bar {
     padding-block: 7px;
   }
@@ -1488,6 +1418,13 @@ body:has(> #root > .solidify[data-colours='red']) {
 }
 
 @media (max-width: 380px) {
+  .solidify .tabs {
+    inset-inline: 6px;
+  }
+  .solidify .tabs a {
+    flex: 1 1 auto;
+    font-size: 12px;
+  }
   .solidify .month-top h2 {
     font-size: 20px;
   }

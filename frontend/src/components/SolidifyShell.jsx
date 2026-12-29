@@ -1,12 +1,5 @@
-import { useState } from 'react';
-import { Link, NavLink, useLocation } from 'react-router-dom';
+import { Link, NavLink } from 'react-router-dom';
 import '../styles/solidify.css';
-
-const COLOURS_KEY = 'solidify-colours';
-
-function readColours() {
-  return localStorage.getItem(COLOURS_KEY) === 'red' ? 'red' : 'mint';
-}
 
 const TABS = [
   { to: '/', label: 'Today', icon: 'M7 7h13v13H7zM4 16V4h12' },
@@ -19,20 +12,11 @@ const TABS = [
   },
 ];
 
-// The frame around every page: logo, tabs, colour button. On a phone the CSS
+// The frame around every page: logo, tabs, account. On a phone the CSS
 // moves the tabs to the bottom of the screen, near the thumb.
 export default function SolidifyShell({ waitingCount, children }) {
-  const [colours, setColours] = useState(readColours);
-  const { pathname } = useLocation();
-  const otherColours = colours === 'mint' ? 'red' : 'mint';
-
-  function switchColours() {
-    localStorage.setItem(COLOURS_KEY, otherColours);
-    setColours(otherColours);
-  }
-
   return (
-    <div className="solidify" data-colours={colours} data-page={pathname === '/' ? 'today' : 'reading'}>
+    <div className="solidify">
       <header className="top-bar">
         <Link to="/" className="logo">
           <svg viewBox="0 0 30 30" aria-hidden="true">
@@ -57,20 +41,9 @@ export default function SolidifyShell({ waitingCount, children }) {
             </NavLink>
           ))}
         </nav>
-        <div className="top-actions">
-          <button
-            type="button"
-            className="colour-button"
-            onClick={switchColours}
-            aria-label={`Use the ${otherColours} colours`}
-            title={`Use the ${otherColours} colours`}
-          >
-            <span />
-          </button>
-          <Link to="/create-account" className="button join">
-            Create account
-          </Link>
-        </div>
+        <Link to="/create-account" className="button join">
+          Create account
+        </Link>
       </header>
       {children}
     </div>
