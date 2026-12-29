@@ -53,3 +53,47 @@ export function daysAgo(days) {
   if (days === 1) return 'yesterday';
   return `${plural(days, 'day')} ago`;
 }
+
+// "Thursday 31 December"
+export function formatLongDate(date) {
+  return new Date(toUtc(date)).toLocaleDateString('en-GB', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    timeZone: 'UTC',
+  });
+}
+
+// "Today" or "31 Dec"
+export function formatDateOrToday(date, today) {
+  return date === today ? 'Today' : formatDate(date);
+}
+
+// A month is written as its first day: '2026-12-01'.
+export function monthOf(date) {
+  return `${date.slice(0, 7)}-01`;
+}
+
+export function addMonths(month, months) {
+  const [year, monthNumber] = month.split('-').map(Number);
+  return new Date(Date.UTC(year, monthNumber - 1 + months, 1)).toISOString().slice(0, 10);
+}
+
+export function daysOfMonth(month) {
+  const count = daysBetween(month, addMonths(month, 1));
+  return Array.from({ length: count }, (_, i) => addDays(month, i));
+}
+
+// How many empty places come before the first day when a week starts on Monday.
+export function emptyDaysBefore(month) {
+  return (new Date(toUtc(month)).getUTCDay() + 6) % 7;
+}
+
+// "December"
+export function monthName(month) {
+  return new Date(toUtc(month)).toLocaleDateString('en-GB', { month: 'long', timeZone: 'UTC' });
+}
+
+export function isWeekend(date) {
+  return [0, 6].includes(new Date(toUtc(date)).getUTCDay());
+}

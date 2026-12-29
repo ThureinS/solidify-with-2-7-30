@@ -67,7 +67,7 @@ export default function SolidifyShell({ waitingCount, children }) {
           >
             <span />
           </button>
-          <Link to="/sign-in" className="button join">
+          <Link to="/create-account" className="button join">
             Create account
           </Link>
         </div>

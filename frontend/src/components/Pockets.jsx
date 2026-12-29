@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { addDays, daysBetween, formatDate, plural, weekdayLetter } from '../dates';
+import { countByDate } from '../notes';
 
 const POCKETS = [
   { days: 2, from: 1, to: 2 },
@@ -7,17 +8,6 @@ const POCKETS = [
   { days: 30, from: 8, to: 30 },
 ];
 const MOST_EDGES = 4;
-
-// The number of notes for each coming day: { '2026-12-31': 4, ... }
-function countByDate(notes, today) {
-  const counts = {};
-  for (const note of notes) {
-    if (!note.isComplete && note.nextReviewDate > today) {
-      counts[note.nextReviewDate] = (counts[note.nextReviewDate] ?? 0) + 1;
-    }
-  }
-  return counts;
-}
 
 // The top edges of the cards inside a pocket. The newest one is yellow and
 // falls in from the deck.

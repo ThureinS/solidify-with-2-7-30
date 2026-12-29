@@ -1,10 +1,9 @@
 import { addDays } from '../dates';
 import { firstMemory, intervalDays, nextMemory } from './fsrs';
-import { FIRST_GAP, SECOND_GAP } from './schedule';
+import { FIRST_GAP, LAST_GAP, SECOND_GAP } from './schedule';
 
 // Sample notes for the demo. Their dates are counted from today, so the demo
 // never looks old. The past reviews follow the same rules as real ones.
-const LAST_GAP = 30;
 const GAPS = [FIRST_GAP, SECOND_GAP, LAST_GAP];
 
 // [question, note, reviews done, days until the next one (negative = late)]
@@ -53,8 +52,8 @@ const FIXED_NOTES = [
   ['What does HTTPS hide from the network?', 'HTTPS hides the content and the path, but not the host name.', 1, 5],
   ['Which index column comes first in a two-column index?', 'Put the column you always filter by first.', 1, 5],
   ['What makes a request idempotent?', 'Sending it twice leaves the same result as sending it once.', 1, 6],
-  ['How does a left join treat rows without a match?', 'A left join keeps them and fills the other side with null.', 1, 7],
-  ['What does the unknown type in TypeScript force you to do?', 'You must check an unknown value before you use it.', 1, 7],
+  ['How does a left join treat rows without a match?', 'A left join keeps them and fills the other side with null.', 1, 6],
+  ['What does the unknown type in TypeScript force you to do?', 'You must check an unknown value before you use it.', 1, 3],
   ['What is a race condition?', 'The result depends on which of two actions finishes first.', 2, 9],
   ['What does rem measure?', '1 rem is the font size of the root element.', 2, 10],
   ['Why should a list endpoint use pages?', 'Pages keep the answer small when the table grows.', 2, 12],

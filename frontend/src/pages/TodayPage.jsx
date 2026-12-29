@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { addDays, daysBetween, formatDate, inDays, plural, todayLocal } from '../dates';
-import { waitingNotes } from '../demo/reviewReducer';
+import { answersOn, waitingNotes } from '../demo/reviewReducer';
 import { afterReview } from '../demo/schedule';
 import Pockets from '../components/Pockets';
 import ReviewCard from '../components/ReviewCard';
@@ -19,9 +20,14 @@ function DoneForToday({ notes, today, answeredCount, onRestart }) {
         {nextDate &&
           `The next question comes ${inDays(daysBetween(today, nextDate))}, on ${formatDate(nextDate)}.`}
       </p>
-      <button type="button" className="button main" data-focus="next" onClick={onRestart}>
-        Start the demo again
-      </button>
+      <div className="actions">
+        <button type="button" className="button main" data-focus="next" onClick={onRestart}>
+          Start the demo again
+        </button>
+        <Link to="/notes/new" className="button">
+          Add a note
+        </Link>
+      </div>
     </div>
   );
 }
@@ -33,6 +39,7 @@ export default function TodayPage({ state, dispatch }) {
   const [previewed, setPreviewed] = useState(null); // 'remembered', 'forgot', 'skip' or null
 
   const waiting = waitingNotes(state);
+  const answeredToday = answersOn(state.history, today);
   const note = waiting[0];
   const isSecondTry = note ? forgottenIds.includes(note.id) : false;
   // The second try never moves the date, so there the note stays as it is.
@@ -68,7 +75,7 @@ export default function TodayPage({ state, dispatch }) {
   const nextNeedsAnswer = Boolean(waiting[1]?.question);
 
   return (
-    <main className="today" ref={page}>
+    <main className="today" ref={page} tabIndex={-1}>
       {note ? (
         <>
           <h1 className="today-title">Solidify asks you about what you learned after 2, 7 and 30 days</h1>
@@ -98,7 +105,7 @@ export default function TodayPage({ state, dispatch }) {
         <DoneForToday
           notes={notes}
           today={today}
-          answeredCount={state.answeredCount}
+          answeredCount={answeredToday.remembered + answeredToday.forgot}
           onRestart={() => act({ type: 'restart', today: todayLocal() })}
         />
       )}

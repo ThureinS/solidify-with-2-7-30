@@ -24,6 +24,14 @@
   --new: #ffd34d;
   --remembered: #0e5a41;
   --on-remembered: #fff;
+  --line: #0000001f;
+  --quiet: #43574e;
+  --empty-day: #f0f8f4;
+  --level-1: #c9ebdd;
+  --level-2: #84d0b1;
+  --level-3: #3aa67c;
+  --level-4: #0e5a41;
+  --on-level-4: #fff;
 }
 
 .solidify[data-colours='red'] {
@@ -45,6 +53,14 @@
   --new: #ffd34d;
   --remembered: #ffd34d;
   --on-remembered: #2a0805;
+  --line: #0000001f;
+  --quiet: #5b4b48;
+  --empty-day: #fff3f0;
+  --level-1: #ffedb5;
+  --level-2: #ffd34d;
+  --level-3: #f9b02a;
+  --level-4: #e58b00;
+  --on-level-4: #2a0805;
 }
 
 .solidify[data-colours='red'][data-page='reading'] {
@@ -77,8 +93,25 @@ body:has(> #root > .solidify[data-colours='red']) {
   box-sizing: border-box;
   min-width: 0;
 }
-:where(.solidify) :where(h1, h2, p) {
+:where(.solidify) :where(h1, h2, h3, p, ul, ol) {
   margin: 0;
+  padding: 0;
+}
+:where(.solidify) :where(ul, ol) {
+  list-style: none;
+}
+:where(.solidify) :where(a) {
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
+:where(.solidify) h2 {
+  font-size: 21px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+/* The page gets the focus only to give the keyboard a place to go on from. */
+:where(.solidify) main:focus-visible {
+  outline: none;
 }
 :where(.solidify) h1 {
   font-size: clamp(30px, 3.6vw, 46px);
@@ -94,7 +127,7 @@ body:has(> #root > .solidify[data-colours='red']) {
   outline: 3px solid var(--ink);
   outline-offset: 3px;
 }
-:where(.solidify) input {
+:where(.solidify) :where(input, textarea) {
   width: 100%;
   min-height: 48px;
   padding: 10px 14px;
@@ -104,7 +137,7 @@ body:has(> #root > .solidify[data-colours='red']) {
   color: var(--dark);
   font: inherit;
 }
-:where(.solidify) input::placeholder {
+:where(.solidify) :where(input, textarea)::placeholder {
   color: inherit;
   opacity: 0.7;
 }
@@ -541,7 +574,565 @@ body:has(> #root > .solidify[data-colours='red']) {
   padding: clamp(20px, 4vw, 52px) 20px 110px;
 }
 
-/* 7. Movement */
+.solidify .lead {
+  max-width: 44em;
+  font-size: 18px;
+}
+.solidify .note {
+  font-size: 15px;
+}
+.solidify .actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.solidify .done .actions {
+  justify-content: center;
+}
+.solidify .sheet {
+  padding: clamp(14px, 2.2vw, 28px);
+  border-radius: 26px;
+  background: #fff;
+}
+.solidify .field {
+  display: grid;
+  gap: 8px;
+}
+.solidify .field label {
+  font-weight: 700;
+}
+.solidify .field textarea {
+  resize: vertical;
+}
+.solidify .error {
+  color: var(--accent);
+  font-weight: 700;
+}
+.solidify [aria-invalid='true'] {
+  border-color: var(--accent);
+}
+
+/* What the last action did, at the bottom of the window. */
+.solidify .toast {
+  position: fixed;
+  bottom: 18px;
+  left: 50%;
+  z-index: 9;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  min-height: 60px;
+  padding: 8px 10px 8px 20px;
+  border-radius: 16px;
+  background: var(--dark);
+  color: #fff;
+  font-weight: 600;
+  transform: translate(-50%, 130%);
+  opacity: 0;
+  pointer-events: none;
+}
+.solidify .toast-open {
+  transform: translate(-50%, 0);
+  opacity: 1;
+  pointer-events: auto;
+  transition: transform 0.25s;
+}
+.solidify .toast .button {
+  --hover: #ffffff33;
+  min-height: 44px;
+  border-color: currentColor;
+}
+.solidify .toast :focus-visible {
+  outline-color: #fff;
+}
+
+/* 7. All notes: a box of index cards. The card under the pointer is pulled out. */
+.solidify .list-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.solidify .list-tools input {
+  flex: 1 1 220px;
+  width: auto;
+}
+.solidify .filter {
+  display: flex;
+}
+.solidify .filter .button {
+  border-radius: 0;
+  background: #fff;
+}
+.solidify .filter .button:first-child {
+  border-radius: 14px 0 0 14px;
+}
+.solidify .filter .button:last-child {
+  border-radius: 0 14px 14px 0;
+}
+.solidify .filter .button + .button {
+  border-left: 0;
+}
+.solidify .filter .button[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--on-ink);
+}
+.solidify .filter .button:focus-visible {
+  z-index: 1;
+}
+.solidify .group-title {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 26px 0 10px;
+}
+.solidify section:first-of-type > .group-title {
+  margin-top: 4px;
+}
+.solidify .group-title span {
+  font-size: 16px;
+}
+.solidify .note-rows {
+  display: grid;
+  gap: 6px;
+}
+.solidify .note-rows a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 132px 150px;
+  align-items: center;
+  gap: 4px 22px;
+  min-height: 64px;
+  padding: 13px 20px;
+  border-radius: 12px;
+  background: #fff;
+  font-size: 16px;
+  text-decoration: none;
+  transition:
+    transform 0.18s ease-out,
+    box-shadow 0.18s ease-out;
+}
+.solidify .note-rows b {
+  display: block;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+.solidify .note-rows small {
+  display: block;
+  font-size: 16px;
+  line-height: 1.4;
+}
+.solidify .row-text {
+  overflow-wrap: anywhere;
+}
+.solidify .note-rows a:focus-visible {
+  transform: translateX(14px);
+}
+@media (hover: hover) {
+  .solidify .note-rows a:hover {
+    transform: translateX(14px);
+    box-shadow:
+      -14px 0 0 var(--accent),
+      0 8px 22px #0000001f;
+  }
+}
+.solidify .progress {
+  display: flex;
+  gap: 5px;
+}
+.solidify .progress i {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 30px;
+  border: 2px solid var(--line);
+  border-radius: 7px;
+  color: var(--quiet);
+  font-size: 15px;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 1;
+}
+.solidify .progress .progress-done {
+  border-color: var(--dark);
+  background: var(--dark);
+  color: #fff;
+}
+.solidify .progress .progress-next {
+  border-color: var(--dark);
+  color: var(--dark);
+}
+.solidify .no-match {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+}
+.solidify .more {
+  margin-top: 14px;
+}
+
+/* 8. One note */
+.solidify .back {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  min-height: 44px;
+}
+.solidify .note-sheet {
+  display: grid;
+  gap: 12px;
+  padding: clamp(18px, 3vw, 34px);
+  overflow-wrap: anywhere;
+}
+.solidify .note-sheet h1 {
+  font-size: clamp(26px, 3vw, 38px);
+}
+.solidify .edit-note {
+  display: grid;
+  gap: 18px;
+  max-width: 760px;
+  padding: clamp(18px, 3vw, 34px);
+}
+.solidify .note-days {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.solidify .note-days li {
+  padding: 5px 14px;
+  border: 2px solid var(--line);
+  border-radius: 99px;
+  font-weight: 600;
+}
+.solidify .note-days .note-day-today {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--on-ink);
+}
+.solidify .answer-log {
+  margin-top: 8px;
+}
+.solidify .answer-log li {
+  padding: 8px 0;
+  border-top: 2px solid var(--line);
+}
+.solidify .answer-log b {
+  display: inline-block;
+  width: 5.5em;
+}
+
+/* 9. Add a note: the card stands where it stands on Today. */
+.solidify .add-page {
+  --card-width: 100%;
+  gap: 0;
+  justify-items: center;
+  max-width: 740px;
+  margin-block: auto;
+  padding-block: 20px 48px;
+}
+.solidify .add-page h1 {
+  font-size: clamp(28px, 3vw, 38px);
+}
+.solidify .add-page .lead {
+  margin-top: 8px;
+  text-align: center;
+  text-wrap: balance;
+}
+.solidify .add-page .card {
+  gap: 18px;
+  min-height: 0;
+}
+.solidify .add-page .card .button {
+  min-height: 56px;
+}
+.solidify .ask-dates {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 10px;
+  margin-top: 30px;
+  font-weight: 600;
+}
+.solidify .ask-dates li {
+  padding: 6px 16px;
+  border-radius: 99px;
+  background: #fff;
+}
+.solidify .ask-dates small {
+  font-weight: 500;
+}
+.solidify .add-page .note {
+  margin-top: 14px;
+  text-align: center;
+}
+
+/* 10. Calendar: what you answered and what is coming, on one page */
+.solidify .calendar {
+  display: grid;
+  grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
+  gap: 16px;
+}
+.solidify .month-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.solidify .month-top h2 {
+  flex: 1;
+  font-size: 24px;
+}
+.solidify .month-top .button {
+  min-width: 48px;
+  padding: 0;
+  font-size: 28px;
+  line-height: 1;
+}
+.solidify .month-top .button[aria-disabled='true'] {
+  opacity: 0.3;
+  cursor: default;
+}
+.solidify .month-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+}
+.solidify .weekday {
+  padding-left: 4px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.solidify .calendar-day {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  min-height: 62px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--empty-day);
+  color: var(--dark);
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.15;
+}
+.solidify button.calendar-day {
+  cursor: pointer;
+}
+/* The number stands on a small card, so nobody reads it as a date. */
+.solidify .calendar-day b {
+  display: grid;
+  place-items: center;
+  align-self: flex-end;
+  min-width: 24px;
+  height: 29px;
+  padding: 0 5px;
+  border-radius: 4px;
+  background: #fff;
+  box-shadow:
+    2px -2px 0 -0.5px #fff,
+    2px -2px 0 0.5px #0005;
+  color: var(--dark);
+  font-weight: 700;
+  line-height: 1;
+}
+.solidify .day-level-1 {
+  background: var(--level-1);
+}
+.solidify .day-level-2 {
+  background: var(--level-2);
+}
+.solidify .day-level-3 {
+  background: var(--level-3);
+}
+.solidify .day-level-4 {
+  background: var(--level-4);
+  color: var(--on-level-4);
+}
+/* A busy day also looks like a thicker stack of cards. */
+.solidify .calendar-day.day-level-3 {
+  box-shadow:
+    3px 3px 0 -1px #fff,
+    3px 3px 0 0 var(--level-3);
+}
+.solidify .calendar-day.day-level-4 {
+  box-shadow:
+    3px 3px 0 -1px #fff,
+    3px 3px 0 0 var(--level-4),
+    6px 6px 0 -1px #fff,
+    6px 6px 0 0 var(--level-4);
+}
+.solidify .day-to-come {
+  background: #fff;
+  box-shadow: inset 0 0 0 2px var(--dark);
+}
+.solidify .day-to-come b {
+  background: var(--dark);
+  color: #fff;
+}
+.solidify .day-today {
+  background: var(--accent);
+  color: #fff;
+}
+.solidify .calendar-day[aria-pressed='true'] {
+  outline: 3px solid var(--dark);
+  outline-offset: 2px;
+}
+.solidify .calendar-day:focus-visible {
+  outline: 3px dashed var(--dark);
+  outline-offset: 3px;
+}
+@media (hover: hover) {
+  .solidify button.calendar-day:hover {
+    filter: brightness(0.95);
+  }
+}
+.solidify .calendar-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 22px;
+  margin-top: 18px;
+  font-size: 15px;
+}
+.solidify .calendar-key span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.solidify .calendar-key i {
+  width: 18px;
+  min-height: 0;
+  height: 18px;
+  padding: 0;
+  border-radius: 5px;
+}
+.solidify .calendar-key b {
+  display: grid;
+  place-items: center;
+  min-width: 20px;
+  height: 24px;
+  border: 1.5px solid var(--dark);
+  border-radius: 4px;
+  font-size: 13px;
+  line-height: 1;
+}
+
+.solidify .day-details {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.solidify .day-details h2 {
+  font-size: 24px;
+}
+.solidify .day-details h3 {
+  margin-top: 12px;
+  font-size: 17px;
+}
+.solidify .day-details .button {
+  align-self: flex-start;
+}
+.solidify .big-number {
+  font-size: 64px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+.solidify .day-list :is(a, button) {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 48px;
+  padding: 11px 0;
+  border: 0;
+  border-top: 2px solid var(--line);
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .solidify .day-list :is(a, button):hover {
+    color: var(--accent);
+  }
+}
+
+.solidify .year {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 18px 12px;
+}
+.solidify .year button {
+  display: grid;
+  align-content: start;
+  gap: 7px;
+  padding: 10px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 15px;
+  line-height: 1.25;
+  text-align: left;
+  cursor: pointer;
+}
+.solidify .year button[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 3px var(--dark);
+}
+@media (hover: hover) {
+  .solidify .year button:hover {
+    background: var(--tint);
+  }
+}
+.solidify .year small {
+  display: block;
+  font-size: 14px;
+}
+.solidify .small-month {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 3px;
+}
+.solidify .small-month i {
+  aspect-ratio: 1;
+  border-radius: 3px;
+}
+.solidify .small-month i:not([class]),
+.solidify .small-month i[class=''] {
+  background: var(--empty-day);
+}
+.solidify .small-month .day-to-come {
+  box-shadow: inset 0 0 0 1.5px var(--dark);
+}
+
+/* 11. How it works, account */
+.solidify .explain {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 30px 48px;
+}
+.solidify .explain h2 {
+  margin-bottom: 6px;
+}
+.solidify .account-page {
+  max-width: 480px;
+}
+.solidify .account-page form {
+  display: grid;
+  gap: 18px;
+  padding: clamp(18px, 3vw, 34px);
+}
+
+/* 12. Movement */
 @keyframes solidify-deal {
   from {
     transform: translateY(22px) rotate(2deg);
@@ -571,7 +1162,7 @@ body:has(> #root > .solidify[data-colours='red']) {
   }
 }
 
-/* 8. Smaller windows */
+/* 13. Smaller windows */
 @media (min-width: 761px) and (max-width: 1000px) {
   .solidify .top-bar {
     grid-template-columns: auto auto auto;
@@ -603,6 +1194,21 @@ body:has(> #root > .solidify[data-colours='red']) {
   .solidify .message {
     min-height: 54px;
     padding-top: 10px;
+  }
+}
+
+@media (max-width: 900px) {
+  .solidify .calendar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .solidify .year {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .solidify .note-rows a {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .solidify .row-text {
+    grid-column: 1 / -1;
   }
 }
 
@@ -728,6 +1334,65 @@ body:has(> #root > .solidify[data-colours='red']) {
   .solidify .wide-only {
     display: none;
   }
+
+  .solidify .reading-page {
+    padding-inline: 16px;
+  }
+  .solidify .sheet {
+    border-radius: 20px;
+  }
+  .solidify .toast {
+    bottom: 78px;
+    justify-content: space-between;
+    width: calc(100vw - 32px);
+  }
+  .solidify .filter .button {
+    flex: 1;
+    padding: 8px;
+  }
+  .solidify .note-rows a {
+    padding: 12px 16px;
+  }
+  .solidify .note-rows a:is(:hover, :focus-visible) {
+    box-shadow: inset 6px 0 0 var(--accent);
+    transform: none;
+  }
+  .solidify .ask-dates {
+    gap: 6px;
+    font-size: 15px;
+  }
+  .solidify .ask-dates li {
+    padding: 5px 10px;
+  }
+  .solidify .ask-dates small {
+    font-size: 14px;
+  }
+  .solidify .month-days {
+    gap: 5px;
+  }
+  .solidify .calendar-day {
+    min-height: 52px;
+    padding: 5px;
+    font-size: 13px;
+  }
+  .solidify .calendar-day b {
+    min-width: 20px;
+    height: 24px;
+    padding: 0 4px;
+  }
+  .solidify .day-today span {
+    margin-left: -2px;
+    font-size: 12.5px;
+  }
+  .solidify .year {
+    gap: 8px 4px;
+  }
+  .solidify .year button {
+    padding: 8px 6px;
+  }
+  .solidify .explain {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 /* A short phone: both answers must stay above the tab bar. */
@@ -762,6 +1427,18 @@ body:has(> #root > .solidify[data-colours='red']) {
 }
 
 @media (max-width: 380px) {
+  .solidify .month-top h2 {
+    font-size: 20px;
+  }
+  .solidify .month-days {
+    gap: 4px;
+  }
+  .solidify .day-today span {
+    font-size: 11px;
+  }
+  .solidify .year {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
   .solidify .logo {
     font-size: 22px;
   }

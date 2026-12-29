@@ -1,6 +1,5 @@
 import { useEffect, useLayoutEffect, useState } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
-import AuthForm from './AuthForm';
 import Dashboard from './Dashboard';
 import ReviewHistoryPage from './ReviewHistoryPage';
 import StatsPage from './StatsPage';
@@ -113,25 +112,9 @@ function App() {
     };
   }, [token, meAttempt]);
 
-  // A visitor gets the whole product with sample notes. Sign-in keeps the old
-  // look until milestone 4 of the redesign.
-  if (!token) {
-    const signIn = (
-      <AlmanacShell onToggleMode={toggleMode} loggedIn={false}>
-        <AuthForm onLoggedIn={handleLoggedIn} />
-      </AlmanacShell>
-    );
-    return (
-      <Routes>
-        <Route path="/sign-in" element={signIn} />
-        {/* A link to someone's own page (a note, the history) asks for sign-in first. */}
-        <Route path="/items/*" element={signIn} />
-        <Route path="/history" element={signIn} />
-        <Route path="/stats" element={signIn} />
-        <Route path="*" element={<DemoApp />} />
-      </Routes>
-    );
-  }
+  // A visitor gets the whole product with sample notes. The signed-in pages
+  // keep the old look until milestone 4 of the redesign.
+  if (!token) return <DemoApp onLoggedIn={handleLoggedIn} />;
 
   // A token in storage isn't proof of a live session: it may have expired.
   // Until /auth/me answers, render no page at all -- before this, the

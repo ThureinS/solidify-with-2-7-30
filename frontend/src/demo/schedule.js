@@ -6,6 +6,7 @@ import { firstMemory, intervalDays, nextMemory } from './fsrs';
 // src/services/schedule.service.js; tests/demoSchedule.test.js compares them.
 export const FIRST_GAP = 2;
 export const SECOND_GAP = 7;
+export const LAST_GAP = 30;
 
 // Returns only the fields that change after an answer.
 export function afterReview(note, today, remembered) {
@@ -28,4 +29,19 @@ function afterAdaptive(note, today, remembered) {
 
 export function afterSkip(today) {
   return { nextReviewDate: addDays(today, 1) };
+}
+
+// A new note, "start over" and a change of mode all begin here. An adaptive
+// note is asked the first time on the same day.
+export function startOfLife(mode, today, finalIntervalDays = LAST_GAP) {
+  return {
+    mode,
+    stage: 0,
+    isComplete: false,
+    finalIntervalDays,
+    nextReviewDate: mode === 'ADAPTIVE' ? today : addDays(today, FIRST_GAP),
+    stability: null,
+    difficulty: null,
+    lastReviewDate: null,
+  };
 }

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { daysAgo, daysBetween, formatDate, inDays } from '../dates';
 
 function lastSeen(note, today) {
@@ -55,7 +56,14 @@ export default function ReviewCard({
       )}
       {isOpen && <small>Your note</small>}
       <h2 id="card-text">{showsBack ? note.text : note.question}</h2>
-      {!note.question && <p>This note has no question yet.</p>}
+      {!note.question && (
+        <p>
+          This note has no question yet.{' '}
+          <Link to={`/notes/${note.id}`} state={{ isEditing: true }}>
+            Write one
+          </Link>
+        </p>
+      )}
 
       {showsBack ? (
         <div className="card-actions answers">

@@ -1,0 +1,293 @@
+import { useEffect, useRef } from 'react';
+import { Link } from 'react-router-dom';
+import ReadingPage from '../components/ReadingPage';
+import {
+  addDays,
+  addMonths,
+  daysBetween,
+  daysOfMonth,
+  emptyDaysBefore,
+  formatDate,
+  formatLongDate,
+  inDays,
+  monthName,
+  monthOf,
+  plural,
+} from '../dates';
+import { answersOn, waitingNotes } from '../demo/reviewReducer';
+import { MONTHS_BACK } from '../demo/sampleHistory';
+import { countByDate } from '../notes';
+
+const MONTHS_AHEAD = 2;
+const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+const MOST_NOTES_IN_DETAILS = 5;
+const MOST_COMING_DAYS = 4;
+
+// What the calendar knows about one day.
+function describeDay(date, { today, history, coming, busiestDay }) {
+  if (date > today) {
+    const count = coming[date] ?? 0;
+    return { count, look: count > 0 ? 'day-to-come' : '' };
+  }
+  const { remembered, forgot } = answersOn(history, date);
+  const count = remembered + forgot;
+  if (date === today) return { count, look: 'day-today' };
+  // Four strengths of colour, measured against the person's own busiest day.
+  return { count, look: count > 0 ? `day-level-${Math.ceil((count / busiestDay) * 4)}` : '' };
+}
+
+function DayCell({ date, facts, isPicked, onPick }) {
+  const { count, look } = describeDay(date, facts);
+  const isToday = date === facts.today;
+  const content = (
+    <>
+      <span>{isToday ? 'Today' : Number(date.slice(8))}</span>
+      {count > 0 && <b>{count}</b>}
+    </>
+  );
+  if (count === 0 && !isToday) return <div className="calendar-day">{content}</div>;
+  return (
+    <button
+      type="button"
+      className={`calendar-day ${look}`}
+      data-date={date}
+      aria-pressed={isPicked}
+      aria-label={`${formatLongDate(date)}: ${plural(count, 'note')} ${date > facts.today ? 'to answer' : 'answered'}`}
+      onClick={() => onPick(date)}
+    >
+      {content}
+    </button>
+  );
+}
+
+function MonthSheet({ month, firstMonth, lastMonth, facts, pickedDay, onMonth, onPick }) {
+  const isFirst = month <= firstMonth;
+  const isLast = month >= lastMonth;
+  return (
+    <section className="sheet" aria-label="Month">
+      <div className="month-top">
+        <h2 aria-live="polite">
+          {monthName(month)} {month.slice(0, 4)}
+        </h2>
+        {/* aria-disabled, not disabled: the button keeps the focus at the last month. */}
+        <button
+          type="button"
+          className="button"
+          aria-label="Month before"
+          aria-disabled={isFirst}
+          onClick={() => !isFirst && onMonth(addMonths(month, -1))}
+        >
+          ‹
+        </button>
+        <button
+          type="button"
+          className="button"
+          aria-label="Month after"
+          aria-disabled={isLast}
+          onClick={() => !isLast && onMonth(addMonths(month, 1))}
+        >
+          ›
+        </button>
+      </div>
+      <div className="month-days">
+        {WEEKDAYS.map((name) => (
+          <span key={name} className="weekday">
+            {name}
+          </span>
+        ))}
+        {Array.from({ length: emptyDaysBefore(month) }, (_, i) => (
+          <span key={i} />
+        ))}
+        {daysOfMonth(month).map((date) => (
+          <DayCell key={date} date={date} facts={facts} isPicked={date === pickedDay} onPick={onPick} />
+        ))}
+      </div>
+      <p className="calendar-key">
+        <span>
+          <i className="calendar-day day-level-3" />
+          Notes you answered
+        </span>
+        <span>
+          <i className="calendar-day day-to-come" />
+          Notes to come
+        </span>
+        <span>
+          <b>3</b>
+          Number of notes
+        </span>
+      </p>
+    </section>
+  );
+}
+
+function PastDay({ date, today, history }) {
+  const { remembered, forgot } = answersOn(history, date);
+  const count = remembered + forgot;
+  let result = '';
+  if (forgot > 0) result = `You remembered ${remembered} and forgot ${forgot}.`;
+  else if (count > 0) result = `You remembered ${count === 1 ? 'it' : 'all of them'}.`;
+  return (
+    <>
+      <h2>{date === today ? 'Today' : formatLongDate(date)}</h2>
+      <div className="big-number">{count}</div>
+      <p>
+        {count === 1 ? 'note' : 'notes'} answered. {result}
+      </p>
+    </>
+  );
+}
+
+function ComingDay({ date, today, notes }) {
+  const due = notes.filter((note) => !note.isComplete && note.nextReviewDate === date);
+  const more = due.length - MOST_NOTES_IN_DETAILS;
+  return (
+    <>
+      <h2>{formatLongDate(date)}</h2>
+      <p>
+        We ask you {plural(due.length, 'note')} {inDays(daysBetween(today, date))}.
+      </p>
+      <ul className="day-list">
+        {due.slice(0, MOST_NOTES_IN_DETAILS).map((note) => (
+          <li key={note.id}>
+            <Link to={`/notes/${note.id}`}>{note.question || note.text}</Link>
+          </li>
+        ))}
+      </ul>
+      {more > 0 && <p>{plural(more, 'more note')}.</p>}
+    </>
+  );
+}
+
+function ComingUp({ today, coming, onPick }) {
+  const dates = Object.keys(coming).sort().slice(0, MOST_COMING_DAYS);
+  if (dates.length === 0) return null;
+  return (
+    <>
+      <h3>Coming up</h3>
+      <ul className="day-list">
+        {dates.map((date) => (
+          <li key={date}>
+            <button type="button" onClick={() => onPick(date)}>
+              <span>{date === addDays(today, 1) ? 'Tomorrow' : formatDate(date)}</span>
+              <span>{plural(coming[date], 'note')}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
+function SmallMonth({ month, facts, isShown, onClick }) {
+  const days = daysOfMonth(month).map((date) => ({ date, ...describeDay(date, facts) }));
+  const sum = (part) => part.reduce((total, { count }) => total + count, 0);
+  const answered = sum(days.filter(({ date }) => date <= facts.today));
+  const toCome = sum(days.filter(({ date }) => date > facts.today));
+  const name = monthName(month);
+  return (
+    <button
+      type="button"
+      aria-pressed={isShown}
+      aria-label={`${name} ${month.slice(0, 4)}: ${answered} answered, ${toCome} to come`}
+      onClick={onClick}
+    >
+      <span>
+        <b>{name.slice(0, 3)}</b>
+        <small>{plural(month > facts.today ? toCome : answered, 'note')}</small>
+      </span>
+      <span className="small-month">
+        {Array.from({ length: emptyDaysBefore(month) }, (_, i) => (
+          <i key={i} className="no-day" />
+        ))}
+        {days.map(({ date, look }) => (
+          <i key={date} className={look} />
+        ))}
+      </span>
+    </button>
+  );
+}
+
+// What you answered and what is coming, on one page. view is kept by the
+// parent, so the picked day is still there after "back".
+export default function CalendarPage({ state, view, onView }) {
+  const { today, notes, history } = state;
+  const page = useRef(null);
+  const focusPickedDay = useRef(false);
+
+  const coming = countByDate(notes, today);
+  const answered = Object.values(history).map(({ remembered, forgot }) => remembered + forgot);
+  const facts = { today, history, coming, busiestDay: Math.max(1, ...answered) };
+  const total = answered.reduce((sum, count) => sum + count, 0);
+  const waitingCount = waitingNotes(state).length;
+
+  const firstMonth = addMonths(monthOf(today), -MONTHS_BACK);
+  const lastMonth = addMonths(monthOf(today), MONTHS_AHEAD);
+  const months = Array.from({ length: MONTHS_BACK + MONTHS_AHEAD + 1 }, (_, i) => addMonths(firstMonth, i));
+
+  function pickDay(date) {
+    focusPickedDay.current = true;
+    onView({ month: monthOf(date), day: date });
+  }
+
+  // A press in the list "Coming up" replaces that list, so the focus goes to
+  // the same day in the month.
+  useEffect(() => {
+    if (!focusPickedDay.current) return;
+    focusPickedDay.current = false;
+    page.current.querySelector(`[data-date="${view.day}"]`)?.focus({ preventScroll: true });
+  }, [view]);
+
+  return (
+    <ReadingPage title="Calendar">
+      <h1>Calendar</h1>
+      <p className="lead">
+        You answered {plural(total, 'note')} since {monthName(firstMonth)}. If you miss a day, your notes wait for you.
+      </p>
+      <div className="calendar" ref={page}>
+        <MonthSheet
+          month={view.month}
+          firstMonth={firstMonth}
+          lastMonth={lastMonth}
+          facts={facts}
+          pickedDay={view.day}
+          onMonth={(month) => onView({ ...view, month })}
+          onPick={pickDay}
+        />
+        <section className="sheet day-details" aria-label="The day you picked">
+          {view.day > today ? (
+            <ComingDay date={view.day} today={today} notes={notes} />
+          ) : (
+            <PastDay date={view.day} today={today} history={history} />
+          )}
+          {view.day === today && (
+            <>
+              {waitingCount > 0 ? (
+                <Link to="/" className="button main">
+                  Answer {plural(waitingCount, 'note')}
+                </Link>
+              ) : (
+                <p>You are done for today.</p>
+              )}
+              <ComingUp today={today} coming={coming} onPick={pickDay} />
+            </>
+          )}
+        </section>
+      </div>
+      <section className="sheet year" aria-label="Year">
+        {months.map((month) => (
+          <SmallMonth
+            key={month}
+            month={month}
+            facts={facts}
+            isShown={month === view.month}
+            onClick={() => {
+              onView({ ...view, month });
+              page.current.scrollIntoView({ block: 'nearest' });
+            }}
+          />
+        ))}
+      </section>
+      <p className="note">The days before today are sample numbers.</p>
+    </ReadingPage>
+  );
+}
