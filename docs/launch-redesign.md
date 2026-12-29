@@ -22,9 +22,9 @@ NODE_OPTIONS="--dns-result-order=ipv4first" npx prisma migrate deploy
 unset DATABASE_URL_UNPOOLED
 ```
 
-- [ ] `status` prints the address of the database. Its `ep-...` name is the one on the page "Computes" of the branch `main`. If it is another one, stop.
-- [ ] `status` names exactly one migration that is not applied: `20261229160000_add_question_and_undo_state`. If it names another one, stop.
-- [ ] `deploy` says "All migrations have been successfully applied".
+- [x] `status` prints the address of the database. Its `ep-...` name is the one on the page "Computes" of the branch `main`. If it is another one, stop.
+- [x] `status` names exactly one migration that is not applied: `20261229160000_add_question_and_undo_state`. If it names another one, stop.
+- [x] `deploy` says "All migrations have been successfully applied". Done on 2026-12-30.
 - A timeout on the first try is normal: the database was asleep. Run it again.
 
 ## 3. The live site still works

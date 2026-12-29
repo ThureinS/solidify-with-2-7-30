@@ -433,3 +433,27 @@ Each entry has these parts, where there is something to say:
 **Explain it yourself**
 1. How can a migration be successful and still be wrong?
 2. Why does `status` come before `deploy`? Name the two things it tells you.
+
+## 2026-12-30: Launch step 2, the migration on the live database
+
+**Question**: does the live database take the two new columns?
+
+**Did, in this order**
+1. Thurein copied the direct connection string of the branch `main` and gave it to the terminal with `read -s`. It stayed out of the chat and out of the history of the shell.
+2. `prisma migrate status`: the address had the `ep-...` name of `main`, without `-pooler`, and exactly one migration was not applied.
+3. Only then `prisma migrate deploy`: "All migrations have been successfully applied".
+4. `unset` removed the string from the terminal.
+5. The live page and `/api/v1/health` still answer.
+
+**Why**
+- `status` only reads. It is the last moment to find a wrong database or a wrong migration.
+- Thurein runs it and not Claude, because the string opens the whole live database.
+- `migrate deploy` and not `migrate dev`: `dev` is for a database at home and can offer to empty it.
+
+**Checked**: the output of both commands. `/api/v1/health` does not ask the database, so it proves only that the API runs. Whether the old version still reads the notes is step 3.
+
+**Went wrong**: nothing. The first try went through, although the database had been asleep.
+
+**Explain it yourself**
+1. Which of the two commands could you run ten times without a worry, and why?
+2. What does a health check that never asks the database hide?
