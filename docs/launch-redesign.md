@@ -36,7 +36,7 @@ unset DATABASE_URL_UNPOOLED
 
 ## 5. Checks on the live site
 - [x] Claude, without an account: the title is Solidify, a sample note can be answered, every page opens directly by its address, `/api/v1/health` answers, no errors in the console, on a desktop and a phone size.
-- [ ] Thurein, with the own account: sign in, the old notes are there, add a note with a question, answer it, undo, delete it, restore it.
+- [x] Thurein, with the own account: sign in, the old notes are there, add a note with a question, answer it, undo, delete it, restore it. Done on 2026-12-30.
 
 ## If something is wrong
 1. In Vercel, in both projects: Deployments, the last one from before the launch, "Instant Rollback".
@@ -44,6 +44,6 @@ unset DATABASE_URL_UNPOOLED
 3. The copy `before-redesign` is only for lost or damaged data. Going back to it also loses everything written since.
 
 ## After
-- [ ] Delete the Neon branch `before-redesign` after a week without problems.
+- [ ] Delete the Neon branch `before-redesign` after a week without problems, so from 2027-01-06. It does not delete itself.
 - [ ] Remove the `git` part from both `vercel.json` files when `redesign` is gone.
 - [ ] Picture, video and texts for the portfolio.

@@ -520,3 +520,23 @@ Each entry has these parts, where there is something to say:
 **Explain it yourself**
 1. Which other parts of a site lie outside the page itself? Think of a link that somebody shares.
 2. Why does the icon file repeat the colours of the CSS, and what must you remember when a colour changes?
+
+## 2026-12-30: Launch step 5, the live site with an account
+
+**Question**: does the new version also write to the live database without a problem?
+
+**Did**: Thurein signed in on the live site, saw the old notes, added a note with a question, answered, used Undo, deleted a note and brought it back. Everything worked.
+
+**Why**
+- These are the actions that write into the two new columns: a question goes into `question`, and Undo needs `undoState`. So this is the real test of migration and code together.
+- Thurein did it and not a script, because it is a real account with real data.
+
+**Checked**: by hand, by Thurein. Not written down: whether the signed-in pages were also tried on a phone. So count that as not checked.
+
+**Went wrong**: only the icon in the tab, see the entry before.
+
+**What is left of the launch**: the part "After" in `docs/launch-redesign.md`. The copy of the database stays until 2027-01-06.
+
+**Explain it yourself**
+1. Which of these actions would have failed if the code had gone live before the migration?
+2. Why keep the copy for a week, when every check has passed?
