@@ -5,6 +5,7 @@
 - Domain words are in `CONTEXT.md`, decisions in `docs/adr/`.
 - A date is a calendar date (`YYYY-MM-DD`) and "today" comes from the browser.
 - Checks: `npm test` in the root, `npm run test:db` after a change to the API or the database (needs a local Postgres), `npm run lint` and `npm run test:e2e` in `frontend/` (the browser tests; they build first and need a local Postgres).
+- `docs/redesign-journal.md` tells what was done, when and why, for Thurein to study later. Add an entry in the same commit as every real change, push, migration or launch step.
 - The look of the pages is described in `docs/design-system.md`. Change it there too when you change it in the CSS.
 - Commit on `redesign` without asking (Thurein, 2026-12-29). Push, merge and deploy only after Thurein's yes. `main` deploys to Vercel on every push.
 - The back end moves to TypeScript on the branch `ts-migration`, with its own rules in `AGENTS.md`. Do not touch that branch from here.
