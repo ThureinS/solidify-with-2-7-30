@@ -1,17 +1,9 @@
+import { todayLocal } from './dates';
+
+export { todayLocal };
+
 const BASE_URL = import.meta.env.VITE_API_URL;
 const REFRESH_TOKEN_KEY = 'refreshToken';
-
-// The backend's "today" must be the user's local calendar date, not UTC --
-// new Date().toISOString() gives the UTC date, which is a day off from the
-// user's actual local date near midnight. This is the same date-safety
-// concern the backend was built around, now on the client side of it.
-export function todayLocal() {
-  const d = new Date();
-  const yyyy = d.getFullYear();
-  const mm = String(d.getMonth() + 1).padStart(2, '0');
-  const dd = String(d.getDate()).padStart(2, '0');
-  return `${yyyy}-${mm}-${dd}`;
-}
 
 // api.js owns the refresh token in storage: it's the only code that needs to
 // read it (to refresh) or write it (after login/rotation/change-password).

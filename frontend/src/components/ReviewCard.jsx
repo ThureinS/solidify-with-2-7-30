@@ -1,0 +1,117 @@
+import { useState } from 'react';
+import { daysAgo, daysBetween, formatDate, inDays } from '../dates';
+
+function lastSeen(note, today) {
+  const answered = note.reviews.filter((review) => review.result === 'REVIEWED');
+  return answered.length > 0
+    ? `You last answered this ${daysAgo(daysBetween(answered.at(-1).date, today))}.`
+    : `You learned this ${daysAgo(daysBetween(note.dateAdded, today))}.`;
+}
+
+// The card has two sides. Front: the question. Back: the note and the two
+// answers. An old note without a question has only the back.
+export default function ReviewCard({
+  note,
+  today,
+  isOpen,
+  isSecondTry,
+  waitingCount,
+  typedAnswer,
+  afterRemembered, // the note as it will be after "I remembered it"
+  onShow,
+  onRemembered,
+  onForgot,
+  onSkip,
+  onPreview, // tells the page which button is under the pointer or focused
+}) {
+  const [draft, setDraft] = useState('');
+  const showsBack = isOpen || !note.question;
+
+  function preview(action) {
+    return {
+      onPointerEnter: () => onPreview(action),
+      onPointerLeave: () => onPreview(null),
+      onFocus: () => onPreview(action),
+      onBlur: () => onPreview(null),
+    };
+  }
+
+  let introduction = lastSeen(note, today);
+  if (isSecondTry) introduction = 'You forgot this one earlier today. Try it once more.';
+  if (isOpen) introduction = note.question;
+
+  return (
+    <div className={`card ${isOpen ? 'card-turned' : 'card-dealt'}`}>
+      <div className="card-top">
+        <p id="card-introduction">{introduction}</p>
+        <span>{waitingCount} left</span>
+      </div>
+
+      {isOpen && typedAnswer && (
+        <div className="typed-answer">
+          <small>Your answer</small>
+          {typedAnswer}
+        </div>
+      )}
+      {isOpen && <small>Your note</small>}
+      <h2 id="card-text">{showsBack ? note.text : note.question}</h2>
+      {!note.question && <p>This note has no question yet.</p>}
+
+      {showsBack ? (
+        <div className="card-actions answers">
+          <button
+            type="button"
+            className="button main remembered"
+            data-focus="next"
+            aria-describedby="card-introduction card-text"
+            onClick={onRemembered}
+            {...preview('remembered')}
+          >
+            I remembered it
+            <small>
+              {afterRemembered.isComplete
+                ? 'This was the last review'
+                : `See it again ${inDays(daysBetween(today, afterRemembered.nextReviewDate))}, on ${formatDate(afterRemembered.nextReviewDate)}`}
+            </small>
+          </button>
+          <button type="button" className="button forgot" onClick={onForgot} {...preview('forgot')}>
+            I forgot it
+            <small>Learn it again today</small>
+          </button>
+        </div>
+      ) : (
+        <form
+          className="card-form"
+          onSubmit={(event) => {
+            event.preventDefault();
+            onShow(draft.trim());
+          }}
+        >
+          <input
+            aria-label="Your answer"
+            aria-describedby="card-text"
+            placeholder="Your answer (optional)"
+            autoComplete="off"
+            maxLength={300}
+            data-focus="answer"
+            value={draft}
+            onChange={(event) => setDraft(event.target.value)}
+          />
+          <div className="card-actions">
+            <button
+              type="submit"
+              className="button main"
+              data-focus="next"
+              aria-describedby="card-introduction card-text"
+            >
+              Show my note
+            </button>
+            <button type="button" className="button plain" onClick={onSkip} {...preview('skip')}>
+              {isSecondTry ? 'That is enough for today' : 'Skip until tomorrow'}
+            </button>
+          </div>
+        </form>
+      )}
+    </div>
+  );
+}

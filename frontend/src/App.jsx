@@ -4,6 +4,7 @@ import AuthForm from './AuthForm';
 import Dashboard from './Dashboard';
 import ReviewHistoryPage from './ReviewHistoryPage';
 import StatsPage from './StatsPage';
+import DemoApp from './DemoApp';
 import DemoPage from './DemoPage';
 import AlmanacShell from './AlmanacShell';
 import {
@@ -112,16 +113,23 @@ function App() {
     };
   }, [token, meAttempt]);
 
-  // /demo (ADR 0004) is reachable either way: a link shared outside the app
-  // shouldn't depend on whether the visitor happens to be logged in.
+  // A visitor gets the whole product with sample notes. Sign-in keeps the old
+  // look until milestone 4 of the redesign.
   if (!token) {
-    return (
+    const signIn = (
       <AlmanacShell onToggleMode={toggleMode} loggedIn={false}>
-        <Routes>
-          <Route path="/demo" element={<DemoPage loggedIn={false} />} />
-          <Route path="*" element={<AuthForm onLoggedIn={handleLoggedIn} />} />
-        </Routes>
+        <AuthForm onLoggedIn={handleLoggedIn} />
       </AlmanacShell>
+    );
+    return (
+      <Routes>
+        <Route path="/sign-in" element={signIn} />
+        {/* A link to someone's own page (a note, the history) asks for sign-in first. */}
+        <Route path="/items/*" element={signIn} />
+        <Route path="/history" element={signIn} />
+        <Route path="/stats" element={signIn} />
+        <Route path="*" element={<DemoApp />} />
+      </Routes>
     );
   }
 

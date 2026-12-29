@@ -1,0 +1,31 @@
+import { addDays, daysBetween } from '../dates';
+import { firstMemory, intervalDays, nextMemory } from './fsrs';
+
+// The date rules for the demo. A note has the same fields as an item from the
+// API, so the same screens can show both. The source of the rules is
+// src/services/schedule.service.js; tests/demoSchedule.test.js compares them.
+export const FIRST_GAP = 2;
+export const SECOND_GAP = 7;
+
+// Returns only the fields that change after an answer.
+export function afterReview(note, today, remembered) {
+  return note.mode === 'ADAPTIVE' ? afterAdaptive(note, today, remembered) : afterFixed(note, today, remembered);
+}
+
+function afterFixed(note, today, remembered) {
+  if (!remembered) return { stage: 0, nextReviewDate: addDays(today, FIRST_GAP) };
+  if (note.stage === 0) return { stage: 1, nextReviewDate: addDays(today, SECOND_GAP) };
+  if (note.stage === 1) return { stage: 2, nextReviewDate: addDays(today, note.finalIntervalDays) };
+  return { isComplete: true };
+}
+
+function afterAdaptive(note, today, remembered) {
+  const grade = remembered ? 'GOOD' : 'AGAIN';
+  const memory =
+    note.stability == null ? firstMemory(grade) : nextMemory(note, grade, daysBetween(note.lastReviewDate, today));
+  return { ...memory, lastReviewDate: today, nextReviewDate: addDays(today, intervalDays(memory.stability)) };
+}
+
+export function afterSkip(today) {
+  return { nextReviewDate: addDays(today, 1) };
+}
