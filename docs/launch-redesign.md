@@ -5,8 +5,8 @@ The order matters: **database first, then code.** The live version works on the 
 This was played through on a local database on 2026-12-30: the live version kept working while the migration ran and after it, the new version read the old data, and the live version still worked on data that the new one had written. No existing row changed.
 
 ## Before
-- [ ] CI is green on the last commit of `redesign`.
-- [ ] Thurein has tried a real phone, Safari and VoiceOver.
+- [x] CI is green on the last commit of `redesign` (`02882ae`, 2026-12-30). Later commits that change only documents do not need a new check here; CI runs again on `main`.
+- [x] Thurein has tried a real phone, Safari and VoiceOver (2026-12-30, the demo; signed-in pages come in step 5).
 
 ## 1. A copy of the live database (Thurein, in the Neon console)
 - [ ] Make a branch of `main` with the name `before-redesign`. It is a copy to go back to.

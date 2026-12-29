@@ -367,3 +367,26 @@ Each entry has these parts, where there is something to say:
 **Explain it yourself**
 1. Why did no earlier test find this? Look at the address the tests use.
 2. When is the time good enough as an id, and when is it not?
+
+## 2026-12-30: The second push, and a person tries the demo
+
+**Question**: is the branch ready for the launch?
+
+**Did, in this order**
+1. Pushed the last two commits, up to `02882ae`. Both CI jobs passed, and Vercel again made no deployment.
+2. Built the pages and served them to the home network: `npm run build`, then `npm run preview -- --host --port 5182` in `frontend/`.
+3. Thurein tried the demo on a real phone, in Safari and with VoiceOver, and found no problem. So no code changed.
+4. Checked that `main` has no commit that `redesign` does not have. `main` can simply move forward to it, without a merge commit.
+5. Ticked the part "Before" in `docs/launch-redesign.md`.
+
+**Why**
+- The browser tests use the engine of Safari, but not Safari itself, and axe does not listen. A person had to try these three.
+- Before the migration and not after it: a problem found now costs nothing, because the live site has not changed.
+
+**Checked**: by Thurein, by hand. Not written down: which phone and which versions. Not tried: the signed-in pages on a phone, because the demo has no account. They come with the checks on the live site.
+
+**Went wrong**: nothing in the app. But the second push had no entry here until now, against the rule of this journal.
+
+**Explain it yourself**
+1. "Can move forward without a merge commit": what must be true about the two branches?
+2. The demo worked on the phone. Which parts of the app does that not prove?
