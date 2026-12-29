@@ -410,3 +410,26 @@ Each entry has these parts, where there is something to say:
 **Explain it yourself**
 1. What does a rehearsal at home not show about a service of another company?
 2. A copy nobody can restore from is no copy. How would you check this one?
+
+## 2026-12-30: Launch step 1, the copy of the live database
+
+**Question**: what do we go back to if the migration damages data?
+
+**Did, in this order**
+1. Thurein signed in to Neon in the browser and asked Claude to do the clicks there.
+2. Found the right project in `developer-handover.md`: `neon-coquelicot-leaf`. The account has four, and the names say little.
+3. Made the branch `before-redesign` from `main`, with data and schema, and with Auto-delete "Never".
+4. Looked at the list of branches: two, and none of them has a date in "Expires".
+5. Changed step 2 of `docs/launch-redesign.md`: take the connection string of `main`, and compare the `ep-...` name before the migration.
+
+**Why**
+- After a new branch the console stays on that branch. "Connect" then gives the address of the copy. The migration would say "successfully applied", but on the copy: the live database stays old, and the copy is no longer a copy from before.
+- A Neon branch shares the unchanged data with its parent, so it is ready in seconds and needs almost no space.
+
+**Checked**: the list of branches in the console. Not checked: the rows inside the copy.
+
+**Went wrong**: Neon's documentation speaks of a tick to remove; the console has a menu with "Never". The step now says what the console shows.
+
+**Explain it yourself**
+1. How can a migration be successful and still be wrong?
+2. Why does `status` come before `deploy`? Name the two things it tells you.
