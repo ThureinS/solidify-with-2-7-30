@@ -5,7 +5,7 @@ Terms specific to how items get scheduled for review. General app concepts (auth
 ## Language
 
 **Fixed Mode**:
-Zero-interaction scheduling: a ladder of intervals (2 → 7 → a configurable final interval) that advances on every review, no rating required. This is the original 2-7-30 behavior, generalized so the final interval is a setting instead of a hardcoded 30.
+Scheduling on a ladder of intervals (2 → 7 → a configurable final interval). A remembered item goes one step forward, a Forgotten one goes back to the first step. This is the original 2-7-30 behavior, generalized so the final interval is a setting instead of a hardcoded 30.
 _Avoid_: Standard, Extended (both were candidate names for what turned out to be the same mode with a different final-interval setting — see the final-interval note below)
 
 **Adaptive Mode**:
@@ -16,7 +16,7 @@ _Avoid_: Anki-like, Smart mode, SM-2 (an earlier, simpler algorithm considered a
 The configurable longest gap (in days) a Fixed Mode item's ladder reaches before archiving. Default 30 — the original graded-spec value. Raising it is what "Extended" used to mean, before that turned out to be this one setting rather than a separate mode.
 
 **Grade**:
-The judgment given at each Adaptive Mode review: `Again` / `Hard` / `Good` / `Easy` (the Anki-standard 4-value scale). Feeds FSRS's recalculation of the item's Difficulty and Stability. Fixed Mode reviews never produce one — they stay the existing binary `REVIEWED`/`SKIPPED`.
+The judgment given at a review: `Again` / `Hard` / `Good` / `Easy` (the Anki-standard 4-value scale). In Adaptive Mode it is required and feeds FSRS's recalculation of the item's Difficulty and Stability. Fixed Mode takes only `Good` and `Again`. Fixed reviews from before 2026-12-29 have no Grade: they say "answered", never "remembered".
 _Avoid_: Difficulty rating (collides with FSRS's own "Difficulty," a different per-item value — see below)
 
 **Difficulty** (FSRS):
@@ -27,6 +27,16 @@ FSRS's tracked estimate of how many days until recall probability decays to the 
 
 **Retrievability** (FSRS):
 FSRS's estimate of the current probability of recalling an item right now, decaying from 100% since the last review as a function of Stability and elapsed time. Used internally by FSRS's own formulas; not something the UI necessarily needs to show.
+
+**Remembered / Forgotten**:
+The two answers the screens offer, in both modes: Remembered is Grade `Good`, Forgotten is Grade `Again`. A Forgotten Fixed item goes back to stage 0 and is due in 2 days, whatever its stage was. In the per-day counts, `Hard` and `Easy` also count as Remembered.
+_Avoid_: Failed, Wrong
+
+**Question**:
+What a note answers, shown before the note itself so the user can try to recall it. Can be empty: notes from before it existed have none and are simply shown to read.
+
+**Undo**:
+Puts an item's schedule back as it was before its last review, Skip, Reset or Mode switch, and deletes the review row that action made. One step only. It never touches the text or the Question. Not the same as Restore, which brings a deleted item back.
 
 **Mode switch**:
 Changing an item's mode after creation. Always a full reset, never a converted carry-over — the two modes' progress isn't honestly comparable (a Fixed "stage" and Adaptive's Difficulty/Stability don't map onto each other). Adaptive → Fixed lands the item at Fixed's stage 0, as if newly added today (`nextReviewDate` = today + 2 days). Fixed → Adaptive lands it at Adaptive's own start-of-life state as of today. Safe to discard progress either way because Adaptive's next Grade self-corrects the interval within a review or two regardless of where it started.

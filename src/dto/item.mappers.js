@@ -24,6 +24,7 @@ function toItemSummary(item) {
   const firstLine = item.text.split('\n')[0];
   return {
     id: item.id,
+    question: item.question,
     preview: firstLine.slice(0, 80),
     mode: item.mode,
     dateAdded: toDateString(item.dateAdded),
@@ -35,6 +36,7 @@ function toItemSummary(item) {
 function toItemDetail(item) {
   return {
     id: item.id,
+    question: item.question,
     text: item.text,
     mode: item.mode,
     dateAdded: toDateString(item.dateAdded),

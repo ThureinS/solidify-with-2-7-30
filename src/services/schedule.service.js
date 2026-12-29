@@ -5,6 +5,7 @@ const fsrs = require('./fsrs.service');
 const FIXED_FIRST_OFFSET_DAYS = 2; // dateAdded -> stage 0's nextReviewDate
 const FIXED_SECOND_INTERVAL_DAYS = 7; // stage 0 -> 1
 const SKIP_INTERVAL_DAYS = 1;
+const FIXED_GRADES = ['GOOD', 'AGAIN'];
 
 function isDueOn(item, dateStr) {
   return !item.isComplete && item.nextReviewDate <= parseDate(dateStr);
@@ -20,12 +21,15 @@ function applyReview(item, dateStr, grade) {
     if (!grade) throw new AppError(400, 'GRADE_REQUIRED', 'Adaptive Mode reviews require a grade');
     return applyAdaptiveReview(item, dateStr, grade);
   }
-  if (grade) throw new AppError(400, 'GRADE_NOT_ALLOWED', 'Fixed Mode reviews do not take a grade');
-  return applyFixedReview(item, dateStr);
+  // A caller that sends no grade gets the old behavior: one step forward.
+  if (grade && !FIXED_GRADES.includes(grade)) {
+    throw new AppError(400, 'GRADE_NOT_ALLOWED', 'Fixed Mode reviews take only GOOD or AGAIN');
+  }
+  return applyFixedReview(item, dateStr, grade);
 }
 
 // Intervals count from the completion date passed in, not from dateAdded.
-function applyFixedReview(item, dateStr) {
+function applyFixedReview(item, dateStr, grade) {
   if (item.isComplete) {
     throw new AppError(409, 'ITEM_ARCHIVED', 'Item is already archived');
   }
@@ -35,6 +39,10 @@ function applyFixedReview(item, dateStr) {
 
   const completionDate = parseDate(dateStr);
 
+  // Forgotten: back to the first step, whatever the stage was.
+  if (grade === 'AGAIN') {
+    return { stage: 0, nextReviewDate: addDays(completionDate, FIXED_FIRST_OFFSET_DAYS), isComplete: false };
+  }
   if (item.stage === 0) {
     return { stage: 1, nextReviewDate: addDays(completionDate, FIXED_SECOND_INTERVAL_DAYS), isComplete: false };
   }

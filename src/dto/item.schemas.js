@@ -9,19 +9,33 @@ const itemModeSchema = z.enum(['FIXED', 'ADAPTIVE']);
 // review.schemas.js does reject when it doesn't match the item's mode).
 const finalIntervalDaysSchema = z.coerce.number().int().min(1).max(3650).default(30);
 
+// An empty question is the same as no question.
+const questionSchema = z
+  .string()
+  .trim()
+  .max(200)
+  .nullable()
+  .transform((question) => question || null);
+
 const createItemSchema = z.object({
   text: z.string().min(1).max(10000),
+  question: questionSchema.optional(),
   date: dateStringSchema,
   mode: itemModeSchema.default('FIXED'),
   finalIntervalDays: finalIntervalDaysSchema,
 });
 
-const updateItemSchema = z.object({
-  text: z.string().min(1).max(10000),
-});
+const updateItemSchema = z
+  .object({
+    text: z.string().min(1).max(10000).optional(),
+    question: questionSchema.optional(),
+  })
+  .refine(({ text, question }) => text !== undefined || question !== undefined, 'Send text, question or both');
 
 const listItemsQuerySchema = z.object({
   status: z.enum(['active', 'archived', 'all']).default('active'),
+  due: dateStringSchema.optional(), // only the notes of exactly this day
+  q: z.string().trim().max(200).optional(), // searched in the text and the question
   page: z.coerce.number().int().min(1).default(1),
   limit: z.coerce.number().int().min(1).max(100).default(20),
 });

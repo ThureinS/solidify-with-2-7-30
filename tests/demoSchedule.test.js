@@ -47,9 +47,9 @@ describe('demo date rules match the server', () => {
     expect(afterReview(fixed(2), TODAY, true)).toEqual({ isComplete: true });
   });
 
-  it('a forgotten 2-7-30 note starts again, like Reset', () => {
-    const { stage, nextReviewDate } = asNote(schedule.fixedStartOfLife(TODAY, 30));
-    expect(afterReview(fixed(2), TODAY, false)).toEqual({ stage, nextReviewDate });
+  it.each([0, 1, 2])('forgotten, 2-7-30 note at stage %i', (stage) => {
+    const server = asNote(schedule.applyReview(asItem(fixed(stage)), TODAY, 'AGAIN'));
+    expect({ isComplete: false, ...afterReview(fixed(stage), TODAY, false) }).toEqual(server);
   });
 
   it.each([
@@ -91,7 +91,7 @@ describe('sample notes', () => {
       const end = note.reviews.reduce(
         (item, { date, grade }) => ({
           ...item,
-          ...schedule.applyReview(item, date, item.mode === 'ADAPTIVE' ? grade : undefined),
+          ...schedule.applyReview(item, date, grade ?? undefined),
         }),
         start,
       );

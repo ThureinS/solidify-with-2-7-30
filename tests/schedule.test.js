@@ -146,11 +146,32 @@ describe('Grade validation', () => {
     );
   });
 
-  it('rejects a Fixed review that carries a grade', () => {
+  it.each(['HARD', 'EASY'])('rejects a Fixed review with %s', (grade) => {
     const item = makeItem({ stage: 0, nextReviewDate: '2026-07-20' });
-    expect(() => applyReview(item, '2026-07-20', 'GOOD')).toThrow(
+    expect(() => applyReview(item, '2026-07-20', grade)).toThrow(
       expect.objectContaining({ status: 400, code: 'GRADE_NOT_ALLOWED' }),
     );
+  });
+});
+
+describe('Fixed Mode with a grade', () => {
+  it.each([0, 1, 2])('GOOD at stage %i is the same as no grade', (stage) => {
+    const item = makeItem({ stage, nextReviewDate: '2026-07-20' });
+    expect(applyReview(item, '2026-07-20', 'GOOD')).toEqual(applyReview(item, '2026-07-20'));
+  });
+
+  it.each([0, 1, 2])('AGAIN at stage %i goes back to the first step, 2 days from the answer', (stage) => {
+    const item = makeItem({ stage, nextReviewDate: '2026-07-15' }); // answered late
+    expect(applyReview(item, '2026-07-20', 'AGAIN')).toEqual({
+      stage: 0,
+      nextReviewDate: parseDate('2026-07-22'),
+      isComplete: false,
+    });
+  });
+
+  it('AGAIN is not possible before the date', () => {
+    const item = makeItem({ stage: 1, nextReviewDate: '2026-07-22' });
+    expect(() => applyReview(item, '2026-07-20', 'AGAIN')).toThrow(expect.objectContaining({ code: 'ITEM_NOT_DUE' }));
   });
 });
 

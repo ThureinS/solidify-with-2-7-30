@@ -21,8 +21,8 @@ enum ItemMode {
   ADAPTIVE
 }
 
-// The judgment given at each Adaptive Mode review (see CONTEXT.md). Fixed
-// Mode reviews never carry one.
+// The judgment given at a review (see CONTEXT.md). Adaptive Mode takes all
+// four, Fixed Mode only GOOD and AGAIN.
 enum Grade {
   AGAIN
   HARD
@@ -70,6 +70,8 @@ model Item {
   id             String    @id @default(uuid())
   userId         String
   text           String
+  // What the note answers. Null for notes from before this column existed.
+  question       String?
   dateAdded      DateTime  @db.Date
   nextReviewDate DateTime  @db.Date
   mode           ItemMode  @default(FIXED)
@@ -84,6 +86,9 @@ model Item {
   stability      Float?
   lastReviewDate DateTime? @db.Date
   deletedAt      DateTime? @db.Date
+  // What POST /items/:id/undo puts back: the schedule before the last action
+  // and the id of the review row that action made. Null: nothing to undo.
+  undoState      Json?
 
   user    User     @relation(fields: [userId], references: [id])
   reviews Review[]
@@ -97,8 +102,9 @@ model Review {
   itemId String
   date   DateTime     @db.Date
   result ReviewResult
-  // Set only for Adaptive Mode REVIEWED rows; null for Fixed Mode and for
-  // every SKIPPED row regardless of mode.
+  // Null for every SKIPPED row, and for a Fixed Mode review whose caller sent
+  // no grade (all of them before 2026-12-29). Such a review says "answered",
+  // never "remembered".
   grade  Grade?
 
   item Item @relation(fields: [itemId], references: [id])

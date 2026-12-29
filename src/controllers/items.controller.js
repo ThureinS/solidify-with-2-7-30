@@ -15,8 +15,8 @@ async function createItem(req, res, next) {
 
 async function listItems(req, res, next) {
   try {
-    const { status, page, limit } = req.validatedQuery;
-    const { items, total } = await itemsService.listItems(req.userId, { status, page, limit });
+    const { page, limit } = req.validatedQuery;
+    const { items, total } = await itemsService.listItems(req.userId, req.validatedQuery);
     res.json({ items: items.map(toItemSummary), page, limit, total });
   } catch (err) {
     next(err);
@@ -34,7 +34,7 @@ async function getItem(req, res, next) {
 
 async function updateItem(req, res, next) {
   try {
-    const item = await itemsService.updateItemText(req.userId, req.params.id, req.body.text);
+    const item = await itemsService.updateItem(req.userId, req.params.id, req.body);
     res.json(toItemDetail(item));
   } catch (err) {
     next(err);
@@ -45,6 +45,32 @@ async function deleteItem(req, res, next) {
   try {
     await itemsService.softDeleteItem(req.userId, req.params.id);
     res.status(204).send();
+  } catch (err) {
+    next(err);
+  }
+}
+
+async function restoreItem(req, res, next) {
+  try {
+    const item = await itemsService.restoreItem(req.userId, req.params.id);
+    res.json(toItemDetail(item));
+  } catch (err) {
+    next(err);
+  }
+}
+
+async function undoLastAction(req, res, next) {
+  try {
+    const item = await itemsService.undoLastAction(req.userId, req.params.id);
+    res.json(toItemDetail(item));
+  } catch (err) {
+    next(err);
+  }
+}
+
+async function listUpcoming(req, res, next) {
+  try {
+    res.json({ days: await itemsService.listUpcomingDays(req.userId, req.validatedQuery.date) });
   } catch (err) {
     next(err);
   }
@@ -150,7 +176,10 @@ module.exports = {
   getItem,
   updateItem,
   deleteItem,
+  restoreItem,
+  undoLastAction,
   listDue,
+  listUpcoming,
   reviewItem,
   getItemCurve,
   skipItem,

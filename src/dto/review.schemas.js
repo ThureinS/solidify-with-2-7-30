@@ -5,7 +5,8 @@ const gradeSchema = z.enum(['AGAIN', 'HARD', 'GOOD', 'EASY']);
 
 // grade is optional here -- whether it's actually required depends on the
 // item's mode, which this schema can't see. schedule.service.applyReview
-// enforces that (GRADE_REQUIRED / GRADE_NOT_ALLOWED).
+// enforces that (GRADE_REQUIRED for Adaptive, GRADE_NOT_ALLOWED for a Fixed
+// review with HARD or EASY).
 const reviewActionSchema = z.object({
   date: dateStringSchema,
   grade: gradeSchema.optional(),
@@ -19,6 +20,7 @@ const skipActionSchema = z.object({
   date: dateStringSchema,
 }).strict();
 
+// For /items/due and /items/upcoming.
 const dueQuerySchema = z.object({
   date: dateStringSchema,
 });

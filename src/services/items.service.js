@@ -1,29 +1,43 @@
+const { randomUUID } = require('crypto');
+const { Prisma } = require('@prisma/client');
 const prisma = require('../lib/prisma');
 const { AppError } = require('../middleware/errorHandler');
 const { parseDate, addDays, toDateString, daysBetween } = require('../lib/dates');
 const schedule = require('./schedule.service');
 const fsrs = require('./fsrs.service');
 
-async function createItem(userId, { text, date, mode, finalIntervalDays }) {
+async function createItem(userId, { text, question, date, mode, finalIntervalDays }) {
   const dateAdded = parseDate(date);
   const startState =
     mode === 'ADAPTIVE'
       ? schedule.adaptiveStartOfLife(date)
       : schedule.fixedStartOfLife(date, finalIntervalDays);
   return prisma.item.create({
-    data: { userId, text, dateAdded, ...startState },
+    data: { userId, text, question, dateAdded, ...startState },
   });
 }
 
-async function listItems(userId, { status, page, limit }) {
+// In a LIKE pattern % and _ mean "anything". Here they are normal letters.
+function escapeLike(searchText) {
+  return searchText.replace(/[\\%_]/g, '\\$&');
+}
+
+async function listItems(userId, { status, due, q, page, limit }) {
   const where = { userId, deletedAt: null };
   if (status === 'active') where.isComplete = false;
   if (status === 'archived') where.isComplete = true;
+  if (due) where.nextReviewDate = parseDate(due);
+  if (q) {
+    const contains = { contains: escapeLike(q), mode: 'insensitive' };
+    where.OR = [{ text: contains }, { question: contains }];
+  }
 
   const [items, total] = await Promise.all([
     prisma.item.findMany({
       where,
-      orderBy: { nextReviewDate: 'asc' },
+      // The id decides between notes of the same day, so no note appears on
+      // two pages or on none.
+      orderBy: [{ nextReviewDate: 'asc' }, { id: 'asc' }],
       skip: (page - 1) * limit,
       take: limit,
     }),
@@ -42,10 +56,11 @@ async function getItemById(userId, id) {
   return item;
 }
 
-async function updateItemText(userId, id, text) {
+// changes: { text } or { question } or both. What is left out stays.
+async function updateItem(userId, id, changes) {
   const { count } = await prisma.item.updateMany({
     where: { id, userId, deletedAt: null },
-    data: { text },
+    data: changes,
   });
   if (count === 0) throw new AppError(404, 'NOT_FOUND', 'Item not found');
   return getItemById(userId, id);
@@ -59,11 +74,30 @@ async function softDeleteItem(userId, id) {
   if (count === 0) throw new AppError(404, 'NOT_FOUND', 'Item not found');
 }
 
+// Undo of a delete. A note that is not deleted simply stays as it is.
+async function restoreItem(userId, id) {
+  const { count } = await prisma.item.updateMany({ where: { id, userId }, data: { deletedAt: null } });
+  if (count === 0) throw new AppError(404, 'NOT_FOUND', 'Item not found');
+  return getItemById(userId, id);
+}
+
 async function listDueItems(userId, date) {
   return prisma.item.findMany({
     where: { userId, deletedAt: null, isComplete: false, nextReviewDate: { lte: parseDate(date) } },
     orderBy: { nextReviewDate: 'asc' },
+    include: { reviews: { orderBy: { date: 'asc' } } },
   });
+}
+
+// How many notes wait on each day after `date`. Days without notes are left out.
+async function listUpcomingDays(userId, date) {
+  const rows = await prisma.item.groupBy({
+    by: ['nextReviewDate'],
+    where: { userId, deletedAt: null, isComplete: false, nextReviewDate: { gt: parseDate(date) } },
+    orderBy: { nextReviewDate: 'asc' },
+    _count: true,
+  });
+  return rows.map((row) => ({ date: toDateString(row.nextReviewDate), count: row._count }));
 }
 
 async function findOwnedItem(userId, id) {
@@ -72,21 +106,64 @@ async function findOwnedItem(userId, id) {
   return item;
 }
 
+// The schedule of an item as JSON, for the undoState column.
+function undoStateOf(item, reviewId = null) {
+  return {
+    reviewId,
+    schedule: {
+      mode: item.mode,
+      stage: item.stage,
+      isComplete: item.isComplete,
+      nextReviewDate: toDateString(item.nextReviewDate),
+      finalIntervalDays: item.finalIntervalDays,
+      difficulty: item.difficulty,
+      stability: item.stability,
+      lastReviewDate: item.lastReviewDate ? toDateString(item.lastReviewDate) : null,
+    },
+  };
+}
+
+// Puts the schedule back as it was before the last review, skip, reset or
+// mode switch, and deletes the review row that action made. One step only.
+async function undoLastAction(userId, id) {
+  const item = await findOwnedItem(userId, id);
+  if (!item.undoState) throw new AppError(409, 'NOTHING_TO_UNDO', 'There is nothing to undo');
+  const { reviewId, schedule: before } = item.undoState;
+
+  await prisma.$transaction([
+    // A reset or mode switch made no review row, so there is none to delete.
+    ...(reviewId ? [prisma.review.deleteMany({ where: { id: reviewId, itemId: id } })] : []),
+    prisma.item.update({
+      where: { id },
+      data: {
+        ...before,
+        nextReviewDate: parseDate(before.nextReviewDate),
+        lastReviewDate: before.lastReviewDate ? parseDate(before.lastReviewDate) : null,
+        undoState: Prisma.DbNull,
+      },
+    }),
+  ]);
+  return getItemById(userId, id);
+}
+
+// Writes the review row and the new schedule together, and remembers how to
+// undo both.
+async function saveReview(item, review, nextState) {
+  const reviewId = randomUUID();
+  await prisma.$transaction([
+    prisma.review.create({ data: { id: reviewId, itemId: item.id, ...review } }),
+    prisma.item.update({
+      where: { id: item.id },
+      data: { ...nextState, undoState: undoStateOf(item, reviewId) },
+    }),
+  ]);
+}
+
 async function reviewItem(userId, id, date, grade) {
   const item = await findOwnedItem(userId, id);
   const nextState = schedule.applyReview(item, date, grade); // throws AppError if not allowed
 
-  await prisma.$transaction([
-    prisma.review.create({
-      data: {
-        itemId: id,
-        date: parseDate(date),
-        result: 'REVIEWED',
-        grade: item.mode === 'ADAPTIVE' ? grade : null,
-      },
-    }),
-    prisma.item.update({ where: { id }, data: nextState }),
-  ]);
+  await saveReview(item, { date: parseDate(date), result: 'REVIEWED', grade: grade ?? null }, nextState);
   return getItemById(userId, id);
 }
 
@@ -100,7 +177,7 @@ async function resetItem(userId, id, date) {
     item.mode === 'ADAPTIVE'
       ? schedule.adaptiveStartOfLife(date)
       : schedule.fixedStartOfLife(date, item.finalIntervalDays);
-  await prisma.item.update({ where: { id }, data: startState });
+  await prisma.item.update({ where: { id }, data: { ...startState, undoState: undoStateOf(item) } });
   return getItemById(userId, id);
 }
 
@@ -116,7 +193,7 @@ async function switchItemMode(userId, id, { mode, date, finalIntervalDays }) {
     mode === 'ADAPTIVE'
       ? schedule.adaptiveStartOfLife(date)
       : schedule.fixedStartOfLife(date, finalIntervalDays ?? item.finalIntervalDays);
-  await prisma.item.update({ where: { id }, data: startState });
+  await prisma.item.update({ where: { id }, data: { ...startState, undoState: undoStateOf(item) } });
   return getItemById(userId, id);
 }
 
@@ -144,25 +221,27 @@ async function skipItem(userId, id, date) {
   const item = await findOwnedItem(userId, id);
   const nextState = schedule.applySkip(item, date); // throws AppError if not allowed
 
-  await prisma.$transaction([
-    prisma.review.create({ data: { itemId: id, date: parseDate(date), result: 'SKIPPED' } }),
-    prisma.item.update({ where: { id }, data: nextState }),
-  ]);
+  await saveReview(item, { date: parseDate(date), result: 'SKIPPED' }, nextState);
   return getItemById(userId, id);
 }
 
-// Pure: turns Review.groupBy([date, result]) rows into one entry per active
-// day, with a 3-state read: 'full' (reviewed, nothing skipped that day),
+// Pure: turns Review.groupBy([date, result, grade]) rows into one entry per
+// active day, with a 3-state read: 'full' (reviewed, nothing skipped that day),
 // 'half' (any skip that day, alone or mixed with a review -- skipping is a
 // legitimate action, not a lesser one). A day with no Review rows at all is
 // simply absent -- the caller renders that as the empty/new-moon state.
+//
+// rememberedCount and forgotCount are parts of reviewCount. They can add up to
+// less: a review without a grade says only that the note was answered.
 function deriveReviewHistory(groupedRows) {
   const byDate = new Map();
   for (const row of groupedRows) {
     const dateStr = row.date.toISOString().slice(0, 10);
-    const day = byDate.get(dateStr) || { date: dateStr, reviewCount: 0, skipCount: 0 };
+    const day = byDate.get(dateStr) || { date: dateStr, reviewCount: 0, rememberedCount: 0, forgotCount: 0, skipCount: 0 };
     if (row.result === 'REVIEWED') day.reviewCount += row._count;
     else day.skipCount += row._count;
+    if (row.grade === 'AGAIN') day.forgotCount += row._count;
+    else if (row.grade) day.rememberedCount += row._count;
     byDate.set(dateStr, day);
   }
 
@@ -175,7 +254,7 @@ function deriveReviewHistory(groupedRows) {
 // activity, not with the size of the calendar or how many years have passed.
 async function getReviewHistory(userId, year) {
   const grouped = await prisma.review.groupBy({
-    by: ['date', 'result'],
+    by: ['date', 'result', 'grade'],
     where: {
       item: { userId, deletedAt: null },
       date: { gte: parseDate(`${year}-01-01`), lte: parseDate(`${year}-12-31`) },
@@ -304,11 +383,11 @@ async function getItemCountsByMode(userId) {
   return counts;
 }
 
-// Grades are the one Adaptive-only number that means exactly what it says --
-// no denominator problem, no age confound (unlike a reviewed/skipped split
-// by mode would have, since Fixed items in this dataset are always older
-// than Adaptive ones). Fixed reviews have no grade at all, so there's no
-// honest way to put them on the same axis -- this stays Adaptive-only.
+// Grades mean exactly what they say -- no denominator problem, no age
+// confound (unlike a reviewed/skipped split by mode would have, since Fixed
+// items in this dataset are always older than Adaptive ones). Only Adaptive
+// reviews use all four grades, so Fixed items are left out. The mode is the
+// item's mode today: after a switch to Adaptive, its Fixed grades count too.
 async function getAdaptiveGradeDistribution(userId) {
   const rows = await prisma.review.groupBy({
     by: ['grade'],
@@ -333,9 +412,12 @@ module.exports = {
   createItem,
   listItems,
   getItemById,
-  updateItemText,
+  updateItem,
   softDeleteItem,
+  restoreItem,
+  undoLastAction,
   listDueItems,
+  listUpcomingDays,
   reviewItem,
   getRetrievabilityCurve,
   skipItem,

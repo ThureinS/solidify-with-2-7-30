@@ -89,7 +89,7 @@ components:
           type: string
           enum: [AGAIN, HARD, GOOD, EASY]
           nullable: true
-          description: Set only for Adaptive Mode REVIEWED rows; null for Fixed Mode and for every SKIPPED row.
+          description: Null for every SKIPPED row and for a Fixed review that was sent without a grade.
 
     ItemCore:
       type: object
@@ -98,6 +98,7 @@ components:
         mode: { type: string, enum: [FIXED, ADAPTIVE] }
         dateAdded: { type: string, format: date }
         nextReviewDate: { type: string, format: date }
+        question: { type: string, nullable: true, description: What the note answers; null when the note has no question }
 
     # Present only when mode = FIXED. Omitted entirely for Adaptive items --
     # they never archive and have no ladder rungs, so these fields would
@@ -353,6 +354,7 @@ paths:
               required: [text, date]
               properties:
                 text: { type: string, minLength: 1, maxLength: 10000 }
+                question: { type: string, nullable: true, maxLength: 200, description: What the note answers; an empty one is saved as null }
                 date: { type: string, format: date, description: "Client's today, YYYY-MM-DD" }
                 mode: { type: string, enum: [FIXED, ADAPTIVE], default: FIXED }
                 finalIntervalDays: { type: integer, default: 30, description: Fixed Mode only; ignored for Adaptive }
@@ -364,11 +366,19 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/ItemDetail' }
     get:
-      summary: List own items (paginated, filterable by status)
+      summary: List own items (paginated; filter by status, day and search text)
       parameters:
         - name: status
           in: query
           schema: { type: string, enum: [active, archived, all], default: active }
+        - name: due
+          in: query
+          description: Only the items whose next review is on exactly this day
+          schema: { type: string, format: date }
+        - name: q
+          in: query
+          description: Only the items with this text in their text or question; upper and lower case are the same
+          schema: { type: string, maxLength: 200 }
         - name: page
           in: query
           schema: { type: integer, default: 1 }
@@ -402,6 +412,33 @@ paths:
               schema:
                 type: array
                 items: { $ref: '#/components/schemas/ItemDetail' }
+
+  /items/upcoming:
+    get:
+      summary: Number of items per coming day
+      description: >
+        Only days after `date`, and only days with items. Archived and deleted
+        items are left out. For the items of one day, use `GET /items?due=`.
+      parameters:
+        - name: date
+          in: query
+          required: true
+          description: The client's "today" (YYYY-MM-DD)
+          schema: { type: string, format: date }
+      responses:
+        '200':
+          description: The coming days
+          content:
+            application/json:
+              example:
+                days:
+                  - { date: '2026-12-31', count: 3 }
+                  - { date: '2027-01-05', count: 1 }
+        '400':
+          description: Missing or invalid `date`
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
 
   /items/stats:
     get:
@@ -441,6 +478,9 @@ paths:
       description: >
         Sparse: only days with activity are listed. `state` is `full` (reviews
         only) or `half` (any skip that day). Deleted items are left out.
+        `rememberedCount` (GOOD, HARD, EASY) and `forgotCount` (AGAIN) are
+        parts of `reviewCount`. They can add up to less, because a review
+        without a grade says only that the item was answered.
         `currentStreak` is the number of active days in a row up to `date`;
         it is present only when `date` is sent.
       parameters:
@@ -462,8 +502,8 @@ paths:
               example:
                 year: 2026
                 days:
-                  - { date: '2026-10-05', reviewCount: 3, skipCount: 0, state: full }
-                  - { date: '2026-10-06', reviewCount: 2, skipCount: 1, state: half }
+                  - { date: '2026-10-05', reviewCount: 3, rememberedCount: 2, forgotCount: 1, skipCount: 0, state: full }
+                  - { date: '2026-10-06', reviewCount: 2, rememberedCount: 0, forgotCount: 0, skipCount: 1, state: half }
                 currentStreak: 2
         '400':
           description: Invalid `year` or `date`
@@ -488,16 +528,18 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
     patch:
-      summary: Edit an item's text
+      summary: Edit an item's text, its question, or both
+      description: What is left out stays as it is.
       requestBody:
         required: true
         content:
           application/json:
             schema:
               type: object
-              required: [text]
+              minProperties: 1
               properties:
                 text: { type: string, minLength: 1, maxLength: 10000 }
+                question: { type: string, nullable: true, maxLength: 200, description: An empty question removes it }
       responses:
         '200':
           description: Updated item
@@ -510,14 +552,59 @@ paths:
         '204':
           description: Deleted
 
+  /items/{id}/restore:
+    post:
+      summary: Bring a soft-deleted item back
+      description: An item that is not deleted stays as it is, so it is safe to call twice.
+      parameters:
+        - $ref: '#/components/parameters/ItemId'
+      responses:
+        '200':
+          description: The item, with its reviews
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ItemDetail' }
+        '404':
+          description: Not found (missing or not yours)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /items/{id}/undo:
+    post:
+      summary: Undo the last review, skip, reset or mode switch of an item
+      description: >
+        Puts the schedule back as it was before that action and deletes the
+        Review row it made. One step only. The text and the question are not
+        part of it, and a delete is undone with `/restore`.
+      parameters:
+        - $ref: '#/components/parameters/ItemId'
+      responses:
+        '200':
+          description: Item as before the action
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ItemDetail' }
+        '404':
+          description: Not found (missing, deleted, or not yours)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '409':
+          description: There is nothing to undo (NOTHING_TO_UNDO)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
   /items/{id}/review:
     post:
       summary: Record a review for a due item and advance its schedule
       description: >
         grade is required for Adaptive Mode items (400 GRADE_REQUIRED if
-        missing) and forbidden for Fixed Mode items (400 GRADE_NOT_ALLOWED
-        if present) -- Fixed Mode reviews stay the binary REVIEWED/SKIPPED
-        they've always been.
+        missing). A Fixed Mode item takes GOOD (one step forward) or AGAIN
+        (forgotten: back to the first step, due in 2 days); HARD and EASY
+        give 400 GRADE_NOT_ALLOWED. Without a grade a Fixed Mode item goes
+        one step forward, and the review says only that it was answered.
       parameters:
         - $ref: '#/components/parameters/ItemId'
       requestBody:
@@ -529,8 +616,8 @@ paths:
               required: [date]
               properties:
                 date: { type: string, format: date }
-                grade: { type: string, enum: [AGAIN, HARD, GOOD, EASY], description: Adaptive Mode only }
-            example: { date: "2026-07-18" }
+                grade: { type: string, enum: [AGAIN, HARD, GOOD, EASY], description: "Adaptive Mode: required. Fixed Mode: optional, GOOD or AGAIN only" }
+            example: { date: "2026-07-18", grade: GOOD }
       responses:
         '200':
           description: Item after advancing (or archived, Fixed Mode only)
@@ -538,7 +625,7 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/ItemDetail' }
         '400':
-          description: grade missing for an Adaptive item, or present for a Fixed item
+          description: grade missing for an Adaptive item, or HARD or EASY for a Fixed item
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }

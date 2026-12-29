@@ -31,14 +31,17 @@ function buildItemsRouter(identifyUser) {
   router.post('/', validate(createItemSchema), controller.createItem);
   router.get('/', validate(listItemsQuerySchema, 'query'), controller.listItems);
 
-  // Must come before '/:id' -- otherwise Express would match "due"/"review-history" as an :id.
+  // Must come before '/:id' -- otherwise Express would match "due" or "upcoming" as an :id.
   router.get('/due', validate(dueQuerySchema, 'query'), controller.listDue);
+  router.get('/upcoming', validate(dueQuerySchema, 'query'), controller.listUpcoming);
   router.get('/review-history', validate(reviewHistoryQuerySchema, 'query'), controller.reviewHistory);
   router.get('/stats', validate(statsQuerySchema, 'query'), controller.getStats);
 
   router.get('/:id', controller.getItem);
   router.patch('/:id', validate(updateItemSchema), controller.updateItem);
   router.delete('/:id', controller.deleteItem);
+  router.post('/:id/restore', controller.restoreItem);
+  router.post('/:id/undo', controller.undoLastAction);
   router.post('/:id/review', validate(reviewActionSchema), controller.reviewItem);
   router.post('/:id/skip', validate(skipActionSchema), controller.skipItem);
   router.get('/:id/curve', validate(curveQuerySchema, 'query'), controller.getItemCurve);

@@ -64,7 +64,9 @@ npx prisma migrate deploy              # applies the committed migrations
 npm run seed                           # creates demo@example.com / Demo1234 (USER)
                                         # and admin@example.com / Admin1234 (ADMIN)
 npm run dev                            # starts the server on :3000, restarts on file changes
-npm test                               # runs the scheduling unit tests
+npm test                               # runs the unit tests, no database needed
+npm run test:db                        # runs the API tests on the local Postgres, in their own
+                                        # database "solidify_test" (or set TEST_DATABASE_URL)
 ```
 
 **Full Docker mode** (API, Postgres, Redis, and the worker all containerized,
