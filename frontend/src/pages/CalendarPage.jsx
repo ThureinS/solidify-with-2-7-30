@@ -39,9 +39,13 @@ function describeDay(date, { today, history, coming, busiestDay }) {
 function DayCell({ date, facts, isPicked, onPick }) {
   const { count, look } = describeDay(date, facts);
   const isToday = date === facts.today;
+  const dayNumber = Number(date.slice(8));
   const content = (
     <>
-      <span>{isToday ? 'Today' : Number(date.slice(8))}</span>
+      <span>
+        {isToday && <span className="not-narrow">Today</span>}
+        <span className={isToday ? 'narrow-only' : undefined}>{dayNumber}</span>
+      </span>
       {count > 0 && <b>{count}</b>}
     </>
   );
@@ -92,7 +96,8 @@ function MonthSheet({ month, firstMonth, lastMonth, facts, pickedDay, onMonth, o
       <div className="month-days">
         {WEEKDAYS.map((name) => (
           <span key={name} className="weekday">
-            {name}
+            {name[0]}
+            <span className="not-narrow">{name.slice(1)}</span>
           </span>
         ))}
         {Array.from({ length: emptyDaysBefore(month) }, (_, i) => (
