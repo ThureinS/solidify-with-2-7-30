@@ -1,59 +1,173 @@
 # Redesign journal
 
-What Claude did on the branch `redesign`, when, and why, in the order it happened. It is for Thurein, to study the process later. The older story of the app is in `implementation-journey.md`; the big decisions are in `docs/adr/`.
+What Claude did on the branch `redesign`, when, and why, in the order it happened: the whole process, not only the code. It is for Thurein, to learn the project again from the start and to be able to repeat the process on another project. The older story of the app is in `implementation-journey.md`; the big decisions are in `docs/adr/`.
 
-Each entry has the same parts:
+**What is exact and what is not.** The entries up to 2026-12-30 01:14 were written afterwards, from the commits and the working notes. The times are the times of the commits. The order of the small steps inside milestones 1 to 5 was not written down, so it is not told here. From the entry "No Vercel deployments" on, each entry is written together with its change.
 
-- **Did**: the change, and the commit. `git show <commit>` shows the code.
+## How to study with this
+
+1. Read one entry. Stop at "Explain it yourself" and answer before you open the code.
+2. Open the commit: `git show --stat <commit>` for the list of files, then `git show <commit> -- <file>` for one file.
+3. See the app as it was at that point, in a folder of its own: `git worktree add ../solidify-look <commit>`, then `npm ci` in its `frontend` folder and `npm run dev`. Later `git worktree remove ../solidify-look`.
+4. Change something small, guess which test fails, then run the tests.
+
+Each entry has these parts, where there is something to say:
+
+- **Question**: what had to be answered at this step.
+- **Did**: the change, and the commit.
 - **Why**: the reason, and what was not chosen.
 - **Checked**: how we know that it works, and what nobody has checked yet.
 - **Went wrong**: mistakes and surprises.
-- **Explain it yourself**: questions to answer before you go on.
-
-The entries up to 2026-12-30 01:14 were written afterwards, from the commits and the working notes. From the entry "No Vercel deployments" on, each entry is written together with its change.
+- **Explain it yourself**: questions for you.
 
 ## The process in one look
 
-| Step | When | Result |
-|---|---|---|
-| Review the old app | 2026-12-25 | A list of what works and what is weak |
-| Research and mockups | 2026-12-25 to 12-29 | Three rounds of mockups, one design chosen |
-| Build plan | 2026-12-29 | Seven milestones, approved before any app code |
-| Milestones 1 and 2 | 2026-12-29, 20:10 to 22:40 | All pages, on sample notes only |
-| Milestone 3 | 2026-12-29, 22:45 | Database and API |
-| Milestone 4 | 2026-12-29, 22:56 to 23:19 | The pages use the API |
-| Milestone 5 | 2026-12-30, 01:14 | Browser tests, CI, documents |
-| Milestone 6 | next | Launch |
+| Step | When | Question | Result |
+|---|---|---|---|
+| 1. Review the old app | 2026-12-25 | What is weak, and for whom? | A list of nine points |
+| 2. Research | 2026-12-25 | What is known about reviewing and stopping? | Rules for the design |
+| 3. First three mockups | 2026-12-25 | Which idea explains 2-7-30? | None chosen, but the real problem was found |
+| 4. The review flow | 2026-12-29 | How does a person recall a note? | One question, two answers |
+| 5. Five more mockups | 2026-12-29 | Which look carries this flow? | Four liked |
+| 6. One combined design | 2026-12-29 | Combine, or make modes? | Approved after three rounds of comments |
+| 7. Build plan | 2026-12-29 | What is risky, and in which order? | Seven milestones |
+| 8. Milestones 1 and 2 | 12-29, 20:10 to 22:40 | Does it work as a real app? | All pages, on sample notes |
+| 9. Milestone 3 | 12-29, 22:45 | What must the server know? | Database and API |
+| 10. Milestone 4 | 12-29, 22:56 to 23:19 | Does it work with real accounts? | The pages use the API |
+| 11. Milestone 5 | 12-30, 01:14 | How do we know, and keep knowing? | Browser tests, CI, documents |
+| 12. Milestone 6 | next | How does it go live without breaking? | Launch |
 
-The times are the times of the commits. The order has a reason: the look and the flow were tried on sample notes first, because a change there costs minutes. A database change after launch costs much more, so it came when the pages had shown what they need.
+**The idea behind the order: answer the cheap questions first.** A mockup is easy to change, a page on sample notes is a little harder, and a live database with people's notes is the hardest. So each step answers one question with the cheapest thing that can answer it, and the next step starts only after that answer.
 
-## 2026-12-25 to 12-29: Review, research, mockups
+## Step 1, 2026-12-25: Review the old app
+
+**Question**: what does a person who opens the site for the first time see, and what can they do?
 
 **Did**
-- Took pictures of the old app on a desktop and a phone and wrote down what is weak. The main points: a visitor could not review anything in the demo, the answer was already visible in the list, and the 2, 7, 30 idea was one line of small grey text.
-- Made three mockups, then five, then one that combines the best parts. All were small web pages that could be clicked, not pictures.
+- Took pictures of the pages at 1440 and 390 pixels wide, with a script, so the same pictures could be taken again later.
+- Wrote down what works, not only what is weak: clear words, no sideways scroll, a public demo, a memory curve.
 
-**Why**
-- The first three were rejected mostly for the review itself: words were covered with bars, so a person could not know what to recall. That is a problem of the flow, not of the colours. The answer was a **question** for each note.
-- The chosen design joins the card of one mockup with the calendar of another. One green ("Mint") won over red, because lists were hard to read on red.
+**What was weak, the points that shaped everything after**
+- The first page was a sign-in card. The demo was a small link at the bottom.
+- The demo was read-only. A visitor could never do the one thing the app is for.
+- There was no moment of recall: the whole note stood in the list, and "Review" was one click.
+- The idea, 2, 7 and 30 days, was one line of small grey text.
+- The sample data looked old: notes up to 74 days late, in red.
+
+**Why start here**: a list of facts about the old app gives every later choice something to answer to. "It looks old" does not.
 
 **Explain it yourself**
-1. Why is "recall the answer, then look" better for learning than reading the note again?
-2. Why did a comment about the design lead to a new column in the database?
+1. Which of the five points are about the look, and which are about what the app does?
+2. Why write down what works before a redesign?
 
-## 2026-12-29: The build plan
+## Step 2, 2026-12-25: Research
+
+**Question**: what is measured about reviewing, and what is only opinion?
+
+**Did**: searched four subjects and marked every finding as evidence or as opinion. For many papers only the search result was read, not the paper, so treat them as leads.
+
+| Finding | What it changed in the app |
+|---|---|
+| Recalling helps. Reading a note again adds little ([Karpicke and Roediger 2008](https://pubmed.ncbi.nlm.nih.gov/18276894/)) | The note is hidden until the person has tried |
+| Typing or saying the answer is a little better than thinking it ([meta-analysis](https://link.springer.com/article/10.1007/s10648-025-10040-4)) | A field for the answer, but not required |
+| A visibly broken streak makes people use an app less ([seven studies](https://udspace.udel.edu/items/42ce576b-8e1f-429a-8541-e29e48dbcfbb)) | No streak, no red pile of late notes |
+| Login walls annoy people ([NN/g](https://www.nngroup.com/articles/login-walls/)) | The first page is a real review, without an account |
+| Anki shows the next date on each answer button ([manual](https://docs.ankiweb.net/studying.html)) | A person sees the day a note goes to before pressing |
+| No study of 2-7-30 itself was found | The site never says "proven" |
+
+**Explain it yourself**
+1. What is the difference between "spacing works" and "2, 7 and 30 are the best days"? Which one may the site say?
+2. Take one row of the table. What would the app look like if the finding were the opposite?
+
+## Step 3, 2026-12-25: The first three mockups, none chosen
+
+**Did**: three small web pages that could be clicked, each with one strong idea: Gaps (fewer words shown at each return), Jump (a timeline to scale), Curve (the memory curve as the page).
+
+**What came back** (2026-12-29): the look of Jump was liked. Curve was too noisy and too complex. And the main point: in the covered notes a person could not know what to recall, and there was no way to learn a forgotten note again on the same day.
+
+**Went wrong**
+- The research step had said: cover part of the note, then no new field and no database change is needed. That was the cheap answer, and it was wrong. "Docker" and eight black bars ask nothing.
+- An earlier advice was to use lighter bars. It would have repaired the picture and kept the problem.
+
+**Why this step still paid**: the mistake cost some mockups. After a build it would have cost the database, the API and the pages.
+
+**Explain it yourself**
+1. The comment was about a picture. Why was the answer not a better picture?
+2. How do you notice that you are repairing the look of a wrong idea?
+
+## Step 4, 2026-12-29: The review flow
+
+**Did**: first only a sketch of the flow, without a design: question, "Show my note", "I remembered it" or "I forgot it", next note. When the sketch was clear, one mockup was built on it.
+
+**Decided here**
+- A note gets a **question**. An old note without one is shown to read, with a link to write one.
+- Two answers in place of four grades. For adaptive notes they stand for Good and Again.
+- A forgotten note is asked once more on the same day, and starts again at 2 days.
+- Every action can be undone.
+
+**Price**: writing a good question is work for the person. This is known and not solved.
+
+**Explain it yourself**
+1. Which of the four decisions need the server, and which only the browser?
+2. Why sketch the flow without colours?
+
+## Step 5, 2026-12-29: Five more mockups
+
+**Did**: looked at ten known apps, then five mockups with the same flow and the same shared engine, so only the look and the arrangement differed: Cards, Garden, Talk, Calendar, Focus.
+
+**What came back**: four were liked, none won. The useful part was the detail: three presses for each note are too many; the history covers only a month; the strong colour in the calendar looks like a warning; in the garden a person cannot see the progress.
+
+**What the code showed**: each comment was checked in the mockup before an answer. For example, the calendar drew at most 6 dots a day, so 40 notes looked like 6.
+
+**Explain it yourself**
+1. Why keep the flow the same in all five?
+2. What does "I like all four" tell you, and what do you ask next?
+
+## Step 6, 2026-12-29: One combined design
+
+**Question**: combine the four, or make them modes to choose from?
+
+**Decided**: one design on the base of Cards. The reason was not written down at the time. The likely one: every mode has to be built and tested again, and a new visitor would have to choose before understanding the app. What was taken, and from where:
+
+| Part | From | Change |
+|---|---|---|
+| The deck and the pockets | Cards | The pockets became the coming days |
+| The field for the answer | Talk | Not required, not saved |
+| Past and future in one calendar | Calendar | Numbers in place of dots |
+| The plants | Garden | Left out: a second picture for the same thing as the pockets |
+
+- Two presses for each note in place of three: the answer brings the next card at once.
+- **Three rounds of small comments** followed: the menu, the space between card and pockets, the bar at the bottom of a phone, which colour means remembered and which forgot.
+- Two open choices were shown side by side as pictures (the layout of "Add a note", the number in the calendar), so a decision took one look.
+- First two colour sets, red and Mint. Mint was chosen; red left the app in milestone 2.
+
+**Checked**: a script clicked the whole mockup at seven window sizes and measured contrast; axe found 0 problems. Not checked: people who do not know the app.
+
+**Went wrong**: the colours of the two answer buttons were the wrong way round. "Forgot" turned green under the pointer, and "Remembered" red.
+
+**Explain it yourself**
+1. Why is "take the best of each" dangerous, and what kept it under control here? Look at the plants.
+2. Why test a mockup that will be thrown away?
+
+## Step 7, 2026-12-29: The build plan
+
+**Question**: which part can break something that people already use?
 
 **Did**
-- Sorted every part of the mockup into three groups: front end only, API without a database change, database and API. Then seven milestones, each with a "done when".
+- Sorted every part of the design into three groups: front end only, API without a database change, database and API. Then seven milestones, each with a "done when".
 - Made the branch `redesign` from `main`, in its own folder (a git worktree).
+- Decided what goes: day streak, daily goal, percentages. And what stays: export, password, users, statistics, the memory curve.
+- Decided who writes: Claude writes the code, and Thurein studies it afterwards. So the code has to stay simple, and the reasons have to be written down.
 
 **Why**
 - The groups show the risk. Only two things needed the database: the question, and the state for undo.
 - A worktree lets two branches be open at once. The TypeScript work on `ts-migration` stayed as it was.
+- TypeScript waits until the redesign is on `main`. Both change the same files, so doing them together would mean conflicts.
 
 **Explain it yourself**
 1. What is the difference between a git branch and a git worktree?
 2. Why is "done when" written before the work, not after it?
+3. Take one feature, for example search. Which files on which side does it need?
 
 ## 2026-12-29, 20:10: Milestone 1, Today with a demo (`2a238ca`)
 
@@ -67,6 +181,8 @@ The times are the times of the commits. The order has a reason: the look and the
 - All new CSS started at `.solidify`, so the old signed-in pages kept their look until their turn came.
 
 **Checked**: unit tests, lint, build, and a script that clicked everything at seven window sizes.
+
+**Read in this order**: in `frontend/src/`: `dates.js`, `demo/schedule.js`, `demo/reviewReducer.js`, `components/ReviewCard.jsx`, `pages/TodayPage.jsx`, `DemoApp.jsx`. That is from the rules to the screen. The files in `demo/` with the rules moved to `review/` in milestone 4.
 
 **Explain it yourself**
 1. What does a reducer get, and what does it return? Why does that make undo simple?
@@ -100,8 +216,12 @@ The times are the times of the commits. The order has a reason: the look and the
 **Why**
 - Columns that can be empty do not change any existing row, and the old code keeps working. So the migration can go to the live database **before** the new code does.
 - A forgotten note starts again at 2 days (ADR 0006).
+- A forgotten note could also stay on its step or go one step back. ADR 0006 tells why not.
 - `undoState` holds the state before the last action and the id of the review it made. Undo puts the state back and deletes that review in one transaction, so it is never half done.
 - Old reviews have no grade. They say "answered", never "remembered", because nobody asked.
+
+**Follow one request**: an answer on the Today page goes through
+`routes/items.routes.js` (which address) → `controllers/items.controller.js` (reads the request) → `services/items.service.js`, `reviewItem` (finds the note, only the person's own) → `services/schedule.service.js`, `applyReview` (the next date, no database) → `saveReview` (review and note in one transaction).
 
 **Checked**: 180 unit tests and 22 database tests, on a local database only.
 
@@ -120,6 +240,10 @@ The times are the times of the commits. The order has a reason: the look and the
 - `rem` follows the text size in the browser's settings. Pixels do not.
 - Not waiting for the server makes an answer feel instant. For this the requests go one after the other, and a failed one loads the real state again. Add and edit do wait, so typed text is not lost.
 - Streaks and percentages were left out. The app cannot know how many notes were due in the past, so a rate would be invented (ADR 0003).
+
+**Follow one click**: `act()` in `signedIn/useNotes.js` does two things. It gives the action to the reducer, so the page changes now. And it puts the request from `signedIn/serverCalls.js` in a queue. When a request fails, the queue stops and the notes are loaded again.
+
+**Checked**: scripts that used the real API on this computer, on a desktop and a phone size. After a suspended account the database was read too, not only the screen.
 
 **Went wrong**
 - A click on a link while the notes were still loading broke the whole page.
@@ -143,7 +267,7 @@ The times are the times of the commits. The order has a reason: the look and the
 **Checked**: 183 unit, 22 database, 24 browser tests; keyboard only; reduced motion; 200% zoom. Not checked: a real phone, Safari itself, VoiceOver.
 
 **Went wrong**
-- axe found controls whose spoken name did not contain the visible text. Somebody who says "click Allow again" would not have reached them.
+- axe found controls whose spoken name did not contain the visible text. A person who controls the computer by voice says the text they see, and that can then fail.
 - A question with one very long word stuck out of its card.
 
 **Explain it yourself**
