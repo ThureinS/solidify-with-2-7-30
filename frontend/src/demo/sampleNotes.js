@@ -1,6 +1,6 @@
 import { addDays } from '../dates';
-import { firstMemory, intervalDays, nextMemory } from './fsrs';
-import { FIRST_GAP, LAST_GAP, SECOND_GAP } from './schedule';
+import { firstMemory, intervalDays, nextMemory } from '../review/fsrs';
+import { FIRST_GAP, LAST_GAP, SECOND_GAP } from '../review/schedule';
 
 // Sample notes for the demo. Their dates are counted from today, so the demo
 // never looks old. The past reviews follow the same rules as real ones.

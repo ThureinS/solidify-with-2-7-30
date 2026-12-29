@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { login, register } from '../api';
 import ReadingPage from '../components/ReadingPage';
+import { problemText } from '../problemText';
 
 const TEXTS = {
   create: { title: 'Create an account', button: 'Create account', busy: 'Creating your account…' },
@@ -19,11 +20,6 @@ function findError(isNew, email, password) {
   }
   if (!password) return { field: 'password', message: 'Enter your password.' };
   return null;
-}
-
-// The API writes its messages in lower case.
-function sentence(message) {
-  return message.charAt(0).toUpperCase() + message.slice(1);
 }
 
 // One form for "Create an account" and "Sign in". kind is 'create' or 'signIn'.
@@ -55,9 +51,7 @@ export default function AccountFormPage({ kind, onLoggedIn }) {
       if (pathname === '/create-account' || pathname === '/sign-in') navigate('/', { replace: true });
       onLoggedIn(accessToken, refreshToken);
     } catch (err) {
-      // An error without a status did not come from the API: no connection.
-      const message = err.status ? sentence(err.message) : 'The server did not answer. Try again in a moment.';
-      setError({ field: null, message });
+      setError({ field: null, message: problemText(err) });
       setIsBusy(false);
     }
   }

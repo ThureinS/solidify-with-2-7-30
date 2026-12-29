@@ -110,11 +110,11 @@ export function logout(refreshToken) {
   return request('/auth/logout', { method: 'POST', body: JSON.stringify({ refreshToken }) });
 }
 
-export function createItem(token, text, mode) {
+export function createItem(token, { text, question }) {
   return request('/items', {
     token,
     method: 'POST',
-    body: JSON.stringify({ text, date: todayLocal(), mode }),
+    body: JSON.stringify({ text, question, date: todayLocal() }),
   });
 }
 
@@ -122,32 +122,46 @@ export function getDueItems(token) {
   return request(`/items/due?date=${todayLocal()}`, { token });
 }
 
-// date anchors the response's currentStreak (see reviewHistoryQuerySchema on
-// the backend) -- omit it and the server just won't include that field.
-export function getReviewHistory(token, year, date) {
-  const dateParam = date ? `&date=${date}` : '';
-  return request(`/items/review-history?year=${year}${dateParam}`, { token });
+// How many notes wait on each day after today: { days: [{ date, count }] }.
+export function getUpcomingDays(token) {
+  return request(`/items/upcoming?date=${todayLocal()}`, { token });
 }
 
-export function listItems(token, { status = 'active', page = 1 } = {}) {
-  return request(`/items?status=${status}&page=${page}`, { token });
+export function getReviewHistory(token, year) {
+  return request(`/items/review-history?year=${year}`, { token });
+}
+
+// status: 'active', 'archived' or 'all'. due: only the notes of this date.
+// q: only the notes with these words.
+export function listItems(token, { status, due, q, page = 1, limit }) {
+  const params = new URLSearchParams({ status, page, limit });
+  if (due) params.set('due', due);
+  if (q) params.set('q', q);
+  return request(`/items?${params}`, { token });
 }
 
 export function getItem(token, itemId) {
   return request(`/items/${itemId}`, { token });
 }
 
-export function updateItem(token, itemId, text) {
-  return request(`/items/${itemId}`, {
-    token,
-    method: 'PATCH',
-    body: JSON.stringify({ text }),
-  });
+// changes: { text, question }, or one of them.
+export function updateItem(token, itemId, changes) {
+  return request(`/items/${itemId}`, { token, method: 'PATCH', body: JSON.stringify(changes) });
 }
 
 // Soft delete on the backend; returns 204 -> request() resolves to null.
 export function deleteItem(token, itemId) {
   return request(`/items/${itemId}`, { token, method: 'DELETE' });
+}
+
+// Undo of a delete.
+export function restoreItem(token, itemId) {
+  return request(`/items/${itemId}/restore`, { token, method: 'POST' });
+}
+
+// Undo of the last answer, skip, reset or change of mode. One step only.
+export function undoItem(token, itemId) {
+  return request(`/items/${itemId}/undo`, { token, method: 'POST' });
 }
 
 // Wipes progress back to the item's own mode's start-of-life state (review
@@ -172,18 +186,13 @@ export function switchItemMode(token, itemId, mode) {
   });
 }
 
-// grade is only meaningful (and only accepted) for Adaptive items -- Fixed
-// reviews call this with no grade at all, same as before.
+// grade: 'GOOD' (remembered) or 'AGAIN' (forgot).
 export function reviewItem(token, itemId, grade) {
   return request(`/items/${itemId}/review`, {
     token,
     method: 'POST',
-    body: JSON.stringify({ date: todayLocal(), ...(grade ? { grade } : {}) }),
+    body: JSON.stringify({ date: todayLocal(), grade }),
   });
-}
-
-export function getRetrievabilityCurve(token, itemId) {
-  return request(`/items/${itemId}/curve?date=${todayLocal()}`, { token });
 }
 
 export function skipItem(token, itemId) {
@@ -196,17 +205,6 @@ export function skipItem(token, itemId) {
 
 export function getStats(token) {
   return request(`/items/stats?date=${todayLocal()}`, { token });
-}
-
-// --- Public read-only demo (ADR 0004): no token, always the fixed seeded
-// account, same route table as above under /demo instead of /items. ---
-
-export function getDemoStats() {
-  return request(`/demo/items/stats?date=${todayLocal()}`);
-}
-
-export function getDemoDueItems() {
-  return request(`/demo/items/due?date=${todayLocal()}`);
 }
 
 // --- Current user + admin ---

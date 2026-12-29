@@ -1,9 +1,9 @@
 import { addDays, daysBetween } from '../dates';
 import { firstMemory, intervalDays, nextMemory } from './fsrs';
 
-// The date rules for the demo. A note has the same fields as an item from the
-// API, so the same screens can show both. The source of the rules is
-// src/services/schedule.service.js; tests/demoSchedule.test.js compares them.
+// The date rules in the browser. The demo has no server, and a signed-in person
+// sees the next card at once, before the server answers. The source of the rules
+// is src/services/schedule.service.js; tests/demoSchedule.test.js compares them.
 export const FIRST_GAP = 2;
 export const SECOND_GAP = 7;
 export const LAST_GAP = 30;

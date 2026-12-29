@@ -1,9 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { daysAgo, daysBetween, inDays } from '../dates';
-
-// A long text gets smaller letters, so it does not fill the whole card.
-const LONG_TEXT = 90;
+import { isLongText } from '../notes';
 
 function lastSeen(note, today) {
   const answered = note.reviews.filter((review) => review.result === 'REVIEWED');
@@ -59,7 +57,7 @@ export default function ReviewCard({
         </div>
       )}
       {isOpen && typedAnswer && <small>Your note</small>}
-      <h2 id="card-text" className={mainText.length > LONG_TEXT ? 'long-text' : ''}>
+      <h2 id="card-text" className={isLongText(mainText) ? 'long-text' : ''}>
         {mainText}
       </h2>
       {!note.question && (

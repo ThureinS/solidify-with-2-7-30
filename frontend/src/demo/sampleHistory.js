@@ -1,8 +1,8 @@
 import { addDays, addMonths, isWeekend, monthOf } from '../dates';
+import { MONTHS_BACK } from '../pages/firstViews';
 
 // Sample numbers for the past days of the calendar. The calendar page says
 // that they are samples.
-export const MONTHS_BACK = 9;
 
 // Two holidays without answers, in days before today.
 const HOLIDAYS = [
@@ -19,8 +19,8 @@ function createRandom(seed) {
   };
 }
 
-// { '2026-12-28': { remembered: 4, forgot: 1 }, ... }, the same facts per day
-// that the API's review history will give.
+// { '2026-12-28': { answered: 5, remembered: 4, forgot: 1 }, ... }, the same
+// facts per day as the API's review history.
 export function sampleHistory(today) {
   const random = createRandom(7);
   const firstDay = addMonths(monthOf(today), -MONTHS_BACK);
@@ -32,7 +32,7 @@ export function sampleHistory(today) {
     if (!onHoliday && random() > (weekend ? 0.55 : 0.2)) {
       const answered = 1 + Math.floor(random() ** 1.6 * (weekend ? 6 : 12));
       const forgot = Math.round(answered * random() * 0.35);
-      history[date] = { remembered: answered - forgot, forgot };
+      history[date] = { answered, remembered: answered - forgot, forgot };
     }
     daysAgo += 1;
   }
@@ -48,8 +48,9 @@ export function withNoteReviews(history, notes) {
     fromNotes[date] = (fromNotes[date] ?? 0) + 1;
   }
   for (const [date, count] of Object.entries(fromNotes)) {
-    const day = merged[date] ?? { remembered: 0, forgot: 0 };
-    merged[date] = { ...day, remembered: Math.max(day.remembered, count) };
+    const { remembered, forgot } = merged[date] ?? { remembered: 0, forgot: 0 };
+    const enough = Math.max(remembered, count);
+    merged[date] = { answered: enough + forgot, remembered: enough, forgot };
   }
   return merged;
 }

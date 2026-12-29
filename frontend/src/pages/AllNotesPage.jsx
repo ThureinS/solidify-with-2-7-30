@@ -1,17 +1,19 @@
-import { useRef } from 'react';
-import { flushSync } from 'react-dom';
+import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
+import LoadProblem from '../components/LoadProblem';
 import ReadingPage from '../components/ReadingPage';
+import useFoundNotes from '../components/useFoundNotes';
 import { addDays, plural } from '../dates';
 import { noteStatus } from '../notes';
+import { activeCount, finishedCount } from '../review/reviewReducer';
 import { FIRST_LIST_VIEW, NOTES_AT_ONCE } from './firstViews';
 
 const FIXED_GAPS = [2, 7, 30];
 
 const FILTERS = [
-  { show: 'active', label: 'Active', test: (note) => !note.isComplete },
-  { show: 'finished', label: 'Finished', test: (note) => note.isComplete },
-  { show: 'all', label: 'All', test: () => true },
+  { show: 'active', label: 'Active' },
+  { show: 'finished', label: 'Finished' },
+  { show: 'all', label: 'All' },
 ];
 
 const GROUPS = ['Today', 'In the next 7 days', 'Later', 'Finished'];
@@ -20,16 +22,6 @@ function groupOf(note, today) {
   if (note.isComplete) return 'Finished';
   if (note.nextReviewDate <= today) return 'Today';
   return note.nextReviewDate <= addDays(today, 7) ? 'In the next 7 days' : 'Later';
-}
-
-// Finished notes last, the others by their next date.
-function byNextDate(a, b) {
-  if (a.isComplete !== b.isComplete) return a.isComplete ? 1 : -1;
-  return a.nextReviewDate.localeCompare(b.nextReviewDate);
-}
-
-function matches(note, search) {
-  return `${note.question ?? ''} ${note.text}`.toLowerCase().includes(search.trim().toLowerCase());
 }
 
 // Three small boxes, 2 7 30: how far the note is.
@@ -63,18 +55,47 @@ function NoteRow({ note, today }) {
   );
 }
 
+// The groups of the notes in the list. While there are more notes to show, the
+// last group may go on, so its number is not known yet.
+function groupNotes(notes, today, hasMore) {
+  const groups = GROUPS.map((name) => ({ name, notes: notes.filter((note) => groupOf(note, today) === name) })).filter(
+    (group) => group.notes.length > 0,
+  );
+  return groups.map((group, i) => {
+    const isWhole = !hasMore || i < groups.length - 1;
+    return { ...group, count: isWhole ? group.notes.length : null };
+  });
+}
+
 // view is kept by the parent, so the search is still there after "back".
-export default function AllNotesPage({ notes, today, view, onView }) {
+export default function AllNotesPage({ state, isDemo, view, onView, notesSource }) {
+  const { today } = state;
   const list = useRef(null);
   const searchField = useRef(null);
-  const filter = FILTERS.find(({ show }) => show === view.show);
-  const found = notes.filter((note) => filter.test(note) && matches(note, view.search)).sort(byNextDate);
-  const visible = found.slice(0, view.limit);
+  const focusRow = useRef(null); // the first new row after "Show more notes"
+
+  const { found, lastFound, error, tryAgain } = useFoundNotes(view, notesSource);
+  const notes = lastFound?.notes ?? [];
+  const total = lastFound?.total ?? 0;
+  const hasMore = total > notes.length;
+  const active = activeCount(state);
+  const finished = finishedCount(state);
+  const counts = { active, finished, all: active + finished };
+
+  useEffect(() => {
+    if (focusRow.current === null || notes.length <= focusRow.current) return;
+    list.current.querySelectorAll('.note-rows a')[focusRow.current].focus();
+    focusRow.current = null;
+  }, [notes.length]);
+
+  function change(changes) {
+    focusRow.current = null;
+    onView({ ...view, limit: NOTES_AT_ONCE, ...changes });
+  }
 
   function showMore() {
-    // flushSync draws the new rows at once, so the first of them can get the focus.
-    flushSync(() => onView({ ...view, limit: view.limit + NOTES_AT_ONCE }));
-    list.current.querySelectorAll('.note-rows a')[view.limit]?.focus();
+    onView({ ...view, limit: view.limit + NOTES_AT_ONCE });
+    focusRow.current = notes.length;
   }
 
   function clearSearch() {
@@ -85,7 +106,7 @@ export default function AllNotesPage({ notes, today, view, onView }) {
   return (
     <ReadingPage title="All notes">
       <h1>All notes</h1>
-      <p className="lead">Sample notes. A refresh resets them.</p>
+      {isDemo && <p className="lead">Sample notes. A refresh resets them.</p>}
       <div className="list-tools">
         <Link to="/notes/new" className="button main">
           Add a note
@@ -95,55 +116,54 @@ export default function AllNotesPage({ notes, today, view, onView }) {
           type="search"
           aria-label="Search notes"
           placeholder="Search notes"
+          maxLength={200}
           value={view.search}
-          onChange={(event) => onView({ ...view, search: event.target.value, limit: NOTES_AT_ONCE })}
+          onChange={(event) => change({ search: event.target.value })}
         />
       </div>
       <div className="filter" role="group" aria-label="Show">
-        {FILTERS.map(({ show, label, test }) => (
+        {FILTERS.map(({ show, label }) => (
           <button
             key={show}
             type="button"
             className="button"
             aria-pressed={view.show === show}
-            onClick={() => onView({ ...view, show, limit: NOTES_AT_ONCE })}
+            onClick={() => change({ show })}
           >
-            {label} {notes.filter(test).length}
+            {label} {counts[show]}
           </button>
         ))}
       </div>
 
-      <div ref={list}>
+      <div ref={list} aria-busy={!found}>
         <p className="visually-hidden" role="status">
-          {view.search.trim() && `${plural(found.length, 'note')} found`}
+          {found && view.search.trim() && `${plural(total, 'note')} found`}
         </p>
-        {found.length === 0 && (
+        {error && <LoadProblem error={error} onTryAgain={tryAgain} />}
+        {!lastFound && !error && <p>Loading…</p>}
+        {found?.total === 0 && (
           <div className="no-match">
-            <p>No note matches.</p>
-            <button type="button" className="button" onClick={clearSearch}>
-              Clear search
-            </button>
+            <p>{view.search.trim() ? 'No note matches.' : 'No notes here.'}</p>
+            {view.search.trim() && (
+              <button type="button" className="button" onClick={clearSearch}>
+                Clear search
+              </button>
+            )}
           </div>
         )}
-        {GROUPS.map((group) => {
-          const inGroup = (note) => groupOf(note, today) === group;
-          const rows = visible.filter(inGroup);
-          return (
-            rows.length > 0 && (
-              <section key={group}>
-                <h2 className="group-title">
-                  {group} <span>{found.filter(inGroup).length}</span>
-                </h2>
-                <ul className="note-rows">
-                  {rows.map((note) => (
-                    <NoteRow key={note.id} note={note} today={today} />
-                  ))}
-                </ul>
-              </section>
-            )
-          );
-        })}
-        {found.length > view.limit && (
+        {groupNotes(notes, today, hasMore).map((group) => (
+          <section key={group.name}>
+            <h2 className="group-title">
+              {group.name} <span>{group.count}</span>
+            </h2>
+            <ul className="note-rows">
+              {group.notes.map((note) => (
+                <NoteRow key={note.id} note={note} today={today} />
+              ))}
+            </ul>
+          </section>
+        ))}
+        {hasMore && (
           <button type="button" className="button more" onClick={showMore}>
             Show more notes
           </button>

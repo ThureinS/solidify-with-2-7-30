@@ -1,33 +1,64 @@
 import { addDays, formatDate } from '../dates';
-import { isDue } from '../notes';
-import { sampleHistory, withNoteReviews } from './sampleHistory';
-import { sampleNotes } from './sampleNotes';
+import { countByDate, isDue } from '../notes';
 import { afterReview, afterSkip, startOfLife } from './schedule';
 
-// Everything the demo remembers. It lives in the page only: a refresh starts
-// it again. The reducer is pure, it never changes the old state, so "undo" can
-// simply return to the state before the last action.
-export function startDemo(today) {
-  const notes = sampleNotes(today);
+// What the pages remember, for the demo and for a signed-in person. The reducer
+// is pure, it never changes the old state, so "undo" can simply return to the
+// state before the last action.
+export function startState({ today, notes, history, message = '', forgottenIds = [], elsewhere = NOTHING_ELSEWHERE }) {
   return {
     today,
-    notes,
-    // The answers of every day: { '2026-12-28': { remembered: 4, forgot: 1 } }
-    history: withNoteReviews(sampleHistory(today), notes),
-    forgottenIds: [], // forgotten today, asked once more after the other notes
+    notes, // the notes in the browser: all of them in the demo, else those of today and the opened ones
+    elsewhere, // only the numbers of the notes that are not in the browser
+    // The answers of every day: { '2026-12-28': { answered: 5, remembered: 4, forgot: 1 } }
+    history,
+    forgottenIds, // forgotten today, asked once more after the other notes
     pickedId: null, // "Answer it now" puts this note on top of the deck
-    nextNoteNumber: 1, // for the ids of the notes that the visitor adds
     noteIsOpen: false, // true after "Show my note"
     typedAnswer: '',
-    message: 'These are sample notes. Try one.',
+    message,
     landedOn: null, // the date, or 'finished', where the last card went
     wentBack: false, // the last card was forgotten and is under the deck again
     before: null, // the state that "undo" returns to
   };
 }
 
+const NOTHING_ELSEWHERE = { coming: {}, finished: 0 };
+
+// The number of notes for each coming day: { '2026-12-31': 4, ... }
+export function comingDays({ notes, today, elsewhere }) {
+  const counts = { ...elsewhere.coming };
+  for (const [date, count] of Object.entries(countByDate(notes, today))) {
+    counts[date] = (counts[date] ?? 0) + count;
+  }
+  return counts;
+}
+
+export function finishedCount({ notes, elsewhere }) {
+  return elsewhere.finished + notes.filter((note) => note.isComplete).length;
+}
+
+// Every note that is due today is in the browser, so only the coming ones can
+// be elsewhere.
+export function activeCount({ notes, elsewhere }) {
+  const coming = Object.values(elsewhere.coming).reduce((sum, count) => sum + count, 0);
+  return coming + notes.filter((note) => !note.isComplete).length;
+}
+
+// Takes notes that are now in the browser out of the numbers for the others.
+export function withoutNotes(elsewhere, notes, today) {
+  const coming = { ...elsewhere.coming };
+  for (const [date, count] of Object.entries(countByDate(notes, today))) {
+    const left = (coming[date] ?? 0) - count;
+    if (left > 0) coming[date] = left;
+    else delete coming[date];
+  }
+  const finished = notes.filter((note) => note.isComplete).length;
+  return { coming, finished: Math.max(0, elsewhere.finished - finished) };
+}
+
 export function answersOn(history, date) {
-  return history[date] ?? { remembered: 0, forgot: 0 };
+  return history[date] ?? { answered: 0, remembered: 0, forgot: 0 };
 }
 
 // The notes that are still open today: the picked one, the due ones, then the
@@ -51,7 +82,11 @@ function countAnswer(history, date, remembered) {
   const day = answersOn(history, date);
   return {
     ...history,
-    [date]: remembered ? { ...day, remembered: day.remembered + 1 } : { ...day, forgot: day.forgot + 1 },
+    [date]: {
+      answered: day.answered + 1,
+      remembered: day.remembered + (remembered ? 1 : 0),
+      forgot: day.forgot + (remembered ? 0 : 1),
+    },
   };
 }
 
@@ -129,20 +164,23 @@ function change(state, changes, message) {
   return { ...state, ...NOTHING_TO_SAY, noteIsOpen: false, typedAnswer: '', ...changes, message, before: state };
 }
 
-function addNote(state, { question, text }) {
-  const note = {
-    id: `added-${state.nextNoteNumber}`,
-    question,
-    text,
-    dateAdded: state.today,
-    reviews: [],
-    ...startOfLife('FIXED', state.today),
+// A note as it is right after "Add note". The API answers with the same fields.
+export function newNote({ id, question, text, today }) {
+  return { id, question, text, dateAdded: today, reviews: [], ...startOfLife('FIXED', today) };
+}
+
+function addNote(state, note) {
+  return change(state, { notes: [...state.notes, note] }, `Added for ${formatDate(note.nextReviewDate)}.`);
+}
+
+// A note that was not in the browser yet, for its own page.
+function loadNote(state, note) {
+  if (state.notes.some(({ id }) => id === note.id)) return state;
+  return {
+    ...state,
+    notes: [...state.notes, note],
+    elsewhere: withoutNotes(state.elsewhere, [note], state.today),
   };
-  return change(
-    state,
-    { notes: [...state.notes, note], nextNoteNumber: state.nextNoteNumber + 1 },
-    `Added for ${formatDate(note.nextReviewDate)}.`,
-  );
 }
 
 function deleteNote(state, id) {
@@ -194,7 +232,7 @@ export function reviewReducer(state, action) {
     case 'undo':
       return state.before ? { ...state.before, ...NOTHING_TO_SAY } : state;
     case 'add':
-      return addNote(state, action);
+      return addNote(state, action.note);
     case 'edit':
       return change(
         state,
@@ -209,8 +247,14 @@ export function reviewReducer(state, action) {
       return { ...state, pickedId: action.id };
     case 'changePage':
       return changePage(state);
-    case 'restart':
-      return startDemo(action.today);
+    case 'loadNote':
+      return loadNote(state, action.note);
+    // What the server saved. It is the same as what the browser counted out;
+    // if not, the server is right.
+    case 'saved':
+      return { ...state, notes: changeNote(state.notes, action.note.id, action.note) };
+    case 'start':
+      return action.state;
     default:
       throw new Error(`Unknown action: ${action.type}`);
   }

@@ -1,6 +1,10 @@
 import { monthOf } from '../dates';
 
-// What All notes and Calendar show at the start. DemoApp keeps the views, so
+// The calendar shows twelve months: nine back, this one, two ahead.
+export const MONTHS_BACK = 9;
+export const MONTHS_AHEAD = 2;
+
+// What All notes and Calendar show at the start. The app keeps the views, so
 // the search and the picked day are still there after "back".
 export const NOTES_AT_ONCE = 40;
 

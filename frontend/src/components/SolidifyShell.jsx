@@ -15,7 +15,7 @@ const TABS = [
 
 // The frame around every page: logo, tabs, account. On a phone the CSS
 // moves the tabs to the bottom of the screen, near the thumb.
-export default function SolidifyShell({ waitingCount, children }) {
+export default function SolidifyShell({ waitingCount, isDemo, children }) {
   return (
     <div className="solidify">
       <header className="top-bar">
@@ -49,8 +49,8 @@ export default function SolidifyShell({ waitingCount, children }) {
             </NavLink>
           ))}
         </nav>
-        <Link to="/create-account" className="button join">
-          Create account
+        <Link to={isDemo ? '/create-account' : '/account'} className="button join">
+          {isDemo ? 'Create account' : 'Account'}
         </Link>
       </header>
       {children}

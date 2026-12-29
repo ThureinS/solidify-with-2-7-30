@@ -36,8 +36,8 @@ async function listItems(userId, { status, due, q, page, limit }) {
     prisma.item.findMany({
       where,
       // The id decides between notes of the same day, so no note appears on
-      // two pages or on none.
-      orderBy: [{ nextReviewDate: 'asc' }, { id: 'asc' }],
+      // two pages or on none. Finished notes stand after the others.
+      orderBy: [{ isComplete: 'asc' }, { nextReviewDate: 'asc' }, { id: 'asc' }],
       skip: (page - 1) * limit,
       take: limit,
     }),
@@ -84,7 +84,7 @@ async function restoreItem(userId, id) {
 async function listDueItems(userId, date) {
   return prisma.item.findMany({
     where: { userId, deletedAt: null, isComplete: false, nextReviewDate: { lte: parseDate(date) } },
-    orderBy: { nextReviewDate: 'asc' },
+    orderBy: [{ nextReviewDate: 'asc' }, { id: 'asc' }],
     include: { reviews: { orderBy: { date: 'asc' } } },
   });
 }

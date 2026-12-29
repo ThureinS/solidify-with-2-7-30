@@ -1,0 +1,113 @@
+import { useState } from 'react';
+import { Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom';
+import LoadProblem from './components/LoadProblem';
+import ReadingPage from './components/ReadingPage';
+import SolidifyShell from './components/SolidifyShell';
+import Toast from './components/Toast';
+import usePageChange from './components/usePageChange';
+import { formatLongDate, todayLocal } from './dates';
+import AccountPage from './pages/AccountPage';
+import AddNotePage from './pages/AddNotePage';
+import AllNotesPage from './pages/AllNotesPage';
+import CalendarPage from './pages/CalendarPage';
+import { FIRST_LIST_VIEW, firstCalendarView } from './pages/firstViews';
+import HowItWorksPage from './pages/HowItWorksPage';
+import TodayPage from './pages/TodayPage';
+import { waitingNotes } from './review/reviewReducer';
+import OwnNotePage from './signedIn/OwnNotePage';
+import useNotes from './signedIn/useNotes';
+
+// Before the redesign the address of a note was /items/:id.
+function OldNoteLink() {
+  const { id } = useParams();
+  return <Navigate to={`/notes/${id}`} replace />;
+}
+
+// The same pages as in the demo, with the person's own notes from the API.
+export default function SignedInApp({ token, user, onNewTokens, onSignOut }) {
+  const own = useNotes(token, user.id);
+  const { state, dispatch } = own;
+  const [listView, setListView] = useState(FIRST_LIST_VIEW);
+  const [calendarView, setCalendarView] = useState(() => firstCalendarView(todayLocal()));
+  const { pathname } = useLocation();
+  usePageChange(dispatch, state?.notes);
+
+  if (!state || own.loadError) {
+    return (
+      <SolidifyShell waitingCount={0}>
+        <ReadingPage title="Today">
+          {own.loadError ? (
+            <LoadProblem error={own.loadError} onTryAgain={own.load} />
+          ) : (
+            <p role="status">Loading your notes…</p>
+          )}
+        </ReadingPage>
+      </SolidifyShell>
+    );
+  }
+
+  const waitingCount = waitingNotes(state).length;
+  return (
+    <SolidifyShell waitingCount={waitingCount}>
+      <Routes>
+        <Route
+          index
+          element={
+            <TodayPage
+              title="Today"
+              state={state.before || waitingCount === 0 ? state : { ...state, message: formatLongDate(state.today) }}
+              onAction={own.act}
+            />
+          }
+        />
+        <Route
+          path="notes"
+          element={
+            <AllNotesPage state={state} view={listView} onView={setListView} notesSource={own.notesSource} />
+          }
+        />
+        <Route path="notes/new" element={<AddNotePage today={state.today} onAdd={own.addNote} />} />
+        <Route
+          path="notes/:id"
+          element={
+            <OwnNotePage
+              key={pathname}
+              token={token}
+              loadCount={own.loadCount}
+              state={state}
+              dispatch={dispatch}
+              onAction={own.act}
+              onEdit={own.editNote}
+            />
+          }
+        />
+        <Route
+          path="calendar"
+          element={
+            <CalendarPage
+              state={state}
+              view={calendarView}
+              onView={setCalendarView}
+              notesSource={own.notesSource}
+            />
+          }
+        />
+        <Route path="how-it-works" element={<HowItWorksPage />} />
+        <Route
+          path="account"
+          element={<AccountPage token={token} user={user} onNewTokens={onNewTokens} onSignOut={onSignOut} />}
+        />
+        <Route path="items/:id" element={<OldNoteLink />} />
+        <Route path="history" element={<Navigate to="/calendar" replace />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+      {own.problem ? (
+        <Toast message={own.problem} button="Close" onPress={own.closeProblem} />
+      ) : (
+        pathname !== '/' && (
+          <Toast message={state.before ? state.message : ''} onPress={() => own.act({ type: 'undo' })} />
+        )
+      )}
+    </SolidifyShell>
+  );
+}

@@ -1,12 +1,20 @@
 import { useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
-import NoteFields from '../components/NoteFields';
+import NoteFields, { MOST_LETTERS } from '../components/NoteFields';
 import ReadingPage from '../components/ReadingPage';
 import { formatDateOrToday } from '../dates';
-import { isDue } from '../notes';
+import { isDue, isLongText } from '../notes';
+import { problemText } from '../problemText';
+import MemoryCurve from '../components/MemoryCurve';
 
 const answersOf = (note) => note.reviews.filter((review) => review.result === 'REVIEWED');
+
+// An old answer has no grade. It says only that the note was answered.
+function resultOf({ grade }) {
+  if (!grade) return 'Answered';
+  return grade === 'AGAIN' ? 'Forgot' : 'Remembered';
+}
 
 // The life of the note in days: learned, every answer, the next question.
 function NoteDays({ note, today }) {
@@ -29,15 +37,23 @@ function EditNote({ note, onSave, onCancel }) {
   const [question, setQuestion] = useState(note.question ?? '');
   const [text, setText] = useState(note.text);
   const [error, setError] = useState(null);
+  const [isBusy, setIsBusy] = useState(false);
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
+    if (isBusy) return;
     if (!text.trim()) {
       setError({ field: 'text', message: 'Write what you learned first.' });
       event.target.elements.text.focus();
       return;
     }
-    onSave({ question: question.trim() || null, text: text.trim() });
+    setIsBusy(true);
+    try {
+      await onSave({ question: question.trim() || null, text: text.trim() });
+    } catch (err) {
+      setError({ field: null, message: `Not saved. ${problemText(err)}` });
+      setIsBusy(false);
+    }
   }
 
   return (
@@ -49,10 +65,17 @@ function EditNote({ note, onSave, onCancel }) {
         onQuestion={setQuestion}
         onText={setText}
         error={error}
+        isBusy={isBusy}
+        mostLetters={Math.max(MOST_LETTERS, note.text.length)}
       />
+      {error && !error.field && (
+        <p className="error" role="alert">
+          {error.message}
+        </p>
+      )}
       <div className="actions">
-        <button type="submit" className="button main">
-          Save
+        <button type="submit" className="button main" aria-disabled={isBusy}>
+          {isBusy ? 'Saving…' : 'Save'}
         </button>
         <button type="button" className="button" onClick={onCancel}>
           Cancel
@@ -62,11 +85,11 @@ function EditNote({ note, onSave, onCancel }) {
   );
 }
 
-function NoteIsGone() {
+function NoteIsGone({ isDemo }) {
   return (
     <ReadingPage title="This note is gone">
       <h1>This note is gone</h1>
-      <p>It was deleted, or the demo restarted.</p>
+      <p>{isDemo ? 'It was deleted, or the demo restarted.' : 'It was deleted.'}</p>
       <div>
         <Link to="/notes" className="button main">
           All notes
@@ -76,7 +99,9 @@ function NoteIsGone() {
   );
 }
 
-export default function NotePage({ notes, today, dispatch }) {
+// onAction is for what happens at once, onEdit waits until the text is saved.
+export default function NotePage({ state, isDemo, onAction, onEdit }) {
+  const { notes, today } = state;
   const { id } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
@@ -85,7 +110,7 @@ export default function NotePage({ notes, today, dispatch }) {
   const [isEditing, setIsEditing] = useState(Boolean(location.state?.isEditing));
 
   const note = notes.find((candidate) => candidate.id === id);
-  if (!note) return <NoteIsGone />;
+  if (!note) return <NoteIsGone isDemo={isDemo} />;
 
   const otherMode = note.mode === 'ADAPTIVE' ? 'FIXED' : 'ADAPTIVE';
   const answers = answersOf(note).reverse();
@@ -97,7 +122,7 @@ export default function NotePage({ notes, today, dispatch }) {
   }
 
   function answerNow() {
-    dispatch({ type: 'pick', id });
+    onAction({ type: 'pick', id });
     navigate('/');
   }
 
@@ -117,8 +142,8 @@ export default function NotePage({ notes, today, dispatch }) {
             <h1 className="visually-hidden">Edit this note</h1>
             <EditNote
               note={note}
-              onSave={(changes) => {
-                dispatch({ type: 'edit', id, ...changes });
+              onSave={async (changes) => {
+                await onEdit(id, changes);
                 closeForm();
               }}
               onCancel={closeForm}
@@ -126,7 +151,7 @@ export default function NotePage({ notes, today, dispatch }) {
           </>
         ) : (
           <div className="sheet note-sheet">
-            <h1>{note.question || note.text}</h1>
+            <h1 className={isLongText(note.question || note.text) ? 'long-text' : ''}>{note.question || note.text}</h1>
             {note.question && <p className="lead">{note.text}</p>}
           </div>
         )}
@@ -145,16 +170,18 @@ export default function NotePage({ notes, today, dispatch }) {
             {note.question ? 'Edit' : 'Write a question'}
           </button>
         )}
-        <button type="button" className="button" onClick={() => dispatch({ type: 'startOver', id })}>
+        <button type="button" className="button" onClick={() => onAction({ type: 'startOver', id })}>
           Start over
         </button>
-        <button type="button" className="button" onClick={() => dispatch({ type: 'startOver', id, mode: otherMode })}>
+        <button type="button" className="button" onClick={() => onAction({ type: 'startOver', id, mode: otherMode })}>
           {otherMode === 'ADAPTIVE' ? 'Use adaptive dates' : 'Use 2, 7, 30 days'}
         </button>
-        <button type="button" className="button" onClick={() => dispatch({ type: 'delete', id })}>
+        <button type="button" className="button" onClick={() => onAction({ type: 'delete', id })}>
           Delete
         </button>
       </div>
+
+      {note.stability !== null && note.mode === 'ADAPTIVE' && <MemoryCurve note={note} today={today} />}
 
       {answers.length > 0 && (
         <section>
@@ -162,7 +189,7 @@ export default function NotePage({ notes, today, dispatch }) {
           <ol className="answer-log">
             {answers.map((review, i) => (
               <li key={i}>
-                <b>{formatDateOrToday(review.date, today)}</b> {review.grade === 'AGAIN' ? 'Forgot' : 'Remembered'}
+                <b>{formatDateOrToday(review.date, today)}</b> {resultOf(review)}
               </li>
             ))}
           </ol>

@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import ReadingPage from '../components/ReadingPage';
+import useFoundNotes from '../components/useFoundNotes';
 import {
   addDays,
   addMonths,
@@ -14,11 +15,9 @@ import {
   monthOf,
   plural,
 } from '../dates';
-import { answersOn, waitingNotes } from '../demo/reviewReducer';
-import { MONTHS_BACK } from '../demo/sampleHistory';
-import { countByDate } from '../notes';
+import { answersOn, comingDays, waitingNotes } from '../review/reviewReducer';
+import { MONTHS_AHEAD, MONTHS_BACK } from './firstViews';
 
-const MONTHS_AHEAD = 2;
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const MOST_NOTES_IN_DETAILS = 5;
 const MOST_COMING_DAYS = 4;
@@ -29,8 +28,7 @@ function describeDay(date, { today, history, coming, busiestDay }) {
     const count = coming[date] ?? 0;
     return { count, look: count > 0 ? 'day-to-come' : '' };
   }
-  const { remembered, forgot } = answersOn(history, date);
-  const count = remembered + forgot;
+  const count = answersOn(history, date).answered;
   if (date === today) return { count, look: 'day-today' };
   // Four strengths of colour, measured against the person's own busiest day.
   return { count, look: count > 0 ? `day-level-${Math.ceil((count / busiestDay) * 4)}` : '' };
@@ -126,11 +124,12 @@ function MonthSheet({ month, firstMonth, lastMonth, facts, pickedDay, onMonth, o
 }
 
 function PastDay({ date, today, history }) {
-  const { remembered, forgot } = answersOn(history, date);
-  const count = remembered + forgot;
+  const { answered: count, remembered, forgot } = answersOn(history, date);
+  // Old answers do not say if the note was remembered, so the two numbers can
+  // add up to less than the count.
   let result = '';
-  if (forgot > 0) result = `${remembered} remembered, ${forgot} forgotten.`;
-  else if (count > 0) result = 'All remembered.';
+  if (count > 0 && remembered === count) result = 'All remembered.';
+  else if (forgot > 0) result = `${remembered} remembered, ${forgot} forgotten.`;
   return (
     <>
       <h2>{date === today ? 'Today' : formatLongDate(date)}</h2>
@@ -142,17 +141,17 @@ function PastDay({ date, today, history }) {
   );
 }
 
-function ComingDay({ date, today, notes }) {
-  const due = notes.filter((note) => !note.isComplete && note.nextReviewDate === date);
-  const more = due.length - MOST_NOTES_IN_DETAILS;
+// found: the first notes of this day, or null while they load.
+function ComingDay({ date, today, count, found }) {
+  const more = count - MOST_NOTES_IN_DETAILS;
   return (
     <>
       <h2>{formatLongDate(date)}</h2>
       <p>
-        {plural(due.length, 'note')} {inDays(daysBetween(today, date))}
+        {plural(count, 'note')} {inDays(daysBetween(today, date))}
       </p>
       <ul className="day-list">
-        {due.slice(0, MOST_NOTES_IN_DETAILS).map((note) => (
+        {found?.notes.map((note) => (
           <li key={note.id}>
             <Link to={`/notes/${note.id}`}>{note.question || note.text}</Link>
           </li>
@@ -214,19 +213,25 @@ function SmallMonth({ month, facts, isShown, onClick }) {
 
 // What you answered and what is coming, on one page. view is kept by the
 // parent, so the picked day is still there after "back".
-export default function CalendarPage({ state, view, onView }) {
-  const { today, notes, history } = state;
+export default function CalendarPage({ state, isDemo, view, onView, notesSource }) {
+  const { today, history } = state;
   const page = useRef(null);
   const focusPickedDay = useRef(false);
 
-  const coming = countByDate(notes, today);
-  const answered = Object.values(history).map(({ remembered, forgot }) => remembered + forgot);
-  const facts = { today, history, coming, busiestDay: Math.max(1, ...answered) };
-  const total = answered.reduce((sum, count) => sum + count, 0);
+  const coming = comingDays(state);
+  const { found } = useFoundNotes(
+    view.day > today ? { due: view.day, show: 'active', search: '', limit: MOST_NOTES_IN_DETAILS } : null,
+    notesSource,
+  );
   const waitingCount = waitingNotes(state).length;
 
   const firstMonth = addMonths(monthOf(today), -MONTHS_BACK);
   const lastMonth = addMonths(monthOf(today), MONTHS_AHEAD);
+  const answered = Object.entries(history)
+    .filter(([date]) => date >= firstMonth)
+    .map(([, day]) => day.answered);
+  const total = answered.reduce((sum, count) => sum + count, 0);
+  const facts = { today, history, coming, busiestDay: Math.max(1, ...answered) };
   const months = Array.from({ length: MONTHS_BACK + MONTHS_AHEAD + 1 }, (_, i) => addMonths(firstMonth, i));
 
   function pickDay(date) {
@@ -260,7 +265,7 @@ export default function CalendarPage({ state, view, onView }) {
         />
         <section className="sheet day-details" aria-label="The day you picked">
           {view.day > today ? (
-            <ComingDay date={view.day} today={today} notes={notes} />
+            <ComingDay date={view.day} today={today} count={coming[view.day] ?? 0} found={found} />
           ) : (
             <PastDay date={view.day} today={today} history={history} />
           )}
@@ -292,7 +297,7 @@ export default function CalendarPage({ state, view, onView }) {
           />
         ))}
       </section>
-      <p className="note">Past days are sample numbers.</p>
+      {isDemo && <p className="note">Past days are sample numbers.</p>}
     </ReadingPage>
   );
 }

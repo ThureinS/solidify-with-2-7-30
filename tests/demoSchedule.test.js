@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { afterReview, afterSkip, startOfLife } from '../frontend/src/demo/schedule.js';
+import { afterReview, afterSkip, startOfLife } from '../frontend/src/review/schedule.js';
 import { sampleNotes } from '../frontend/src/demo/sampleNotes.js';
 import { addDays } from '../frontend/src/dates.js';
 import schedule from '../src/services/schedule.service.js';

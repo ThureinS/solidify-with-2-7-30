@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { answersOn, reviewReducer, startDemo, waitingNotes } from '../frontend/src/demo/reviewReducer.js';
+import { startDemo } from '../frontend/src/demo/startDemo.js';
+import { answersOn, newNote, reviewReducer, waitingNotes } from '../frontend/src/review/reviewReducer.js';
 
 const TODAY = '2026-12-29';
 const start = () => startDemo(TODAY);
@@ -21,7 +22,7 @@ describe('demo review', () => {
     const state = play(start(), 'show', 'remembered');
     expect(find(state, id).nextReviewDate).toBe('2027-01-05');
     expect(state.landedOn).toBe('2027-01-05');
-    expect(answersOn(state.history, TODAY)).toEqual({ remembered: 1, forgot: 0 });
+    expect(answersOn(state.history, TODAY)).toEqual({ answered: 1, remembered: 1, forgot: 0 });
     expect(waitingNotes(state).map((note) => note.id)).not.toContain(id);
   });
 
@@ -31,7 +32,7 @@ describe('demo review', () => {
     expect(find(state, id)).toMatchObject({ stage: 0, nextReviewDate: '2026-12-31' });
     expect(waitingNotes(state).at(-1).id).toBe(id);
     expect(state).toMatchObject({ landedOn: null, wentBack: true });
-    expect(answersOn(state.history, TODAY)).toEqual({ remembered: 0, forgot: 1 });
+    expect(answersOn(state.history, TODAY)).toEqual({ answered: 1, remembered: 0, forgot: 1 });
   });
 
   it('the second try is practice: it moves no date and counts no answer', () => {
@@ -82,12 +83,10 @@ describe('demo review', () => {
 describe('demo notes', () => {
   const ID = 'sample-6'; // reviewed once, asked again in 4 days
 
-  it('a new note is asked in 2 days, and every new note has its own id', () => {
-    const add = { type: 'add', question: 'Q?', text: 'A note' };
-    const state = reviewReducer(reviewReducer(start(), add), add);
-    const [one, two] = state.notes.slice(-2);
-    expect(one).toMatchObject({ question: 'Q?', text: 'A note', nextReviewDate: '2026-12-31', reviews: [] });
-    expect(two.id).not.toBe(one.id);
+  it('a new note is asked in 2 days', () => {
+    const note = newNote({ id: 'new', question: 'Q?', text: 'A note', today: TODAY });
+    const state = reviewReducer(start(), { type: 'add', note });
+    expect(find(state, 'new')).toMatchObject({ text: 'A note', nextReviewDate: '2026-12-31', reviews: [] });
     expect(waitingNotes(state)).toEqual(waitingNotes(start()));
   });
 
@@ -135,7 +134,7 @@ describe('demo notes', () => {
 describe('sample history', () => {
   it('is the same on every visit and has no answers today', () => {
     expect(start().history).toEqual(start().history);
-    expect(answersOn(start().history, TODAY)).toEqual({ remembered: 0, forgot: 0 });
+    expect(answersOn(start().history, TODAY)).toEqual({ answered: 0, remembered: 0, forgot: 0 });
   });
 
   it('counts at least the reviews that the sample notes show', () => {

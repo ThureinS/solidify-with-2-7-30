@@ -1,6 +1,5 @@
 import { Link } from 'react-router-dom';
 import { addDays, daysBetween, formatDate, plural, weekdayLetter } from '../dates';
-import { countByDate } from '../notes';
 
 const POCKETS = [
   { days: 2, from: 1, to: 2 },
@@ -23,12 +22,11 @@ function CardEdges({ count, hasNewCard }) {
   );
 }
 
-// The coming days as three pockets, and one for finished notes. landedOn is
+// The coming days as three pockets, and one for finished notes. counts is the
+// number of notes per coming day. landedOn is
 // where the last card went; aimedAt is where the card would go now. Both are
 // a date, 'finished' or null.
-export default function Pockets({ notes, today, landedOn, aimedAt }) {
-  const counts = countByDate(notes, today);
-  const finishedCount = notes.filter((note) => note.isComplete).length;
+export default function Pockets({ counts, finishedCount, today, landedOn, aimedAt }) {
   const lastDay = addDays(today, 30);
   const laterCount = Object.entries(counts).reduce((sum, [date, count]) => (date > lastDay ? sum + count : sum), 0);
 

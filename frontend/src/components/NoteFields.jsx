@@ -1,5 +1,17 @@
-// The two fields of a note, for "Add a note" and for "Edit".
-export default function NoteFields({ text, question, onText, onQuestion, error, questionFirst = false }) {
+export const MOST_LETTERS = 500;
+
+// The two fields of a note, for "Add a note" and for "Edit". An old note can be
+// longer than a new one may be, so "Edit" gives its own limit.
+export default function NoteFields({
+  text,
+  question,
+  onText,
+  onQuestion,
+  error,
+  questionFirst = false,
+  mostLetters = MOST_LETTERS,
+  isBusy = false, // while the note is saved, nothing new can be typed
+}) {
   function errorProps(field) {
     return error?.field === field ? { 'aria-invalid': true, 'aria-describedby': 'note-error' } : {};
   }
@@ -17,9 +29,10 @@ export default function NoteFields({ text, question, onText, onQuestion, error, 
         id="note-text"
         name="text"
         rows={3}
-        maxLength={500}
+        maxLength={mostLetters}
         placeholder="Docker containers share the kernel of the host machine."
         value={text}
+        readOnly={isBusy}
         onChange={(event) => onText(event.target.value)}
         {...errorProps('text')}
       />
@@ -37,6 +50,7 @@ export default function NoteFields({ text, question, onText, onQuestion, error, 
         autoFocus={questionFirst}
         placeholder="What do Docker containers share with the machine?"
         value={question}
+        readOnly={isBusy}
         onChange={(event) => onQuestion(event.target.value)}
         {...errorProps('question')}
       />

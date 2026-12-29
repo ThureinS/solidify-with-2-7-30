@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import ReadingPage from '../components/ReadingPage';
 
-export default function HowItWorksPage() {
+export default function HowItWorksPage({ isDemo }) {
   return (
     <ReadingPage title="How it works">
       <h1>How it works</h1>
@@ -23,10 +23,10 @@ export default function HowItWorksPage() {
           <p>React, Express, PostgreSQL and Prisma, with tests.</p>
         </section>
       </div>
-      <p>The demo uses sample notes. A refresh resets them.</p>
+      {isDemo && <p>The demo uses sample notes. A refresh resets them.</p>}
       <div className="actions">
         <Link to="/" className="button main">
-          Try a question
+          {isDemo ? 'Try a question' : 'Back to Today'}
         </Link>
         <a href="https://github.com/ThureinS/solidify-with-2-7-30" className="button">
           Code on GitHub

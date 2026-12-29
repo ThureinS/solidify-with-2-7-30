@@ -1,9 +1,11 @@
-import { useEffect, useLayoutEffect, useReducer, useRef, useState } from 'react';
-import { Navigate, Route, Routes, useLocation, useNavigationType } from 'react-router-dom';
+import { useMemo, useReducer, useState } from 'react';
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import SolidifyShell from './components/SolidifyShell';
 import Toast from './components/Toast';
+import usePageChange from './components/usePageChange';
 import { todayLocal } from './dates';
-import { reviewReducer, startDemo, waitingNotes } from './demo/reviewReducer';
+import { startDemo } from './demo/startDemo';
+import { findInNotes } from './notes';
 import AccountFormPage from './pages/AccountFormPage';
 import AddNotePage from './pages/AddNotePage';
 import AllNotesPage from './pages/AllNotesPage';
@@ -12,6 +14,7 @@ import { FIRST_LIST_VIEW, firstCalendarView } from './pages/firstViews';
 import HowItWorksPage from './pages/HowItWorksPage';
 import NotePage from './pages/NotePage';
 import TodayPage from './pages/TodayPage';
+import { newNote, reviewReducer, waitingNotes } from './review/reviewReducer';
 
 // What a visitor sees without an account: the whole product with sample notes.
 // The notes live here, above the pages, so they survive a change of tab.
@@ -20,64 +23,79 @@ export default function DemoApp({ onLoggedIn }) {
   const [listView, setListView] = useState(FIRST_LIST_VIEW);
   const [calendarView, setCalendarView] = useState(() => firstCalendarView(state.today));
   const { pathname } = useLocation();
-  const navigationType = useNavigationType();
-  const lastPathname = useRef(pathname);
+  usePageChange(dispatch, state.notes);
+  // Every note of the demo has an id that starts with sample- or demo-.
+  const isRealNote = /^\/notes\/(?!new$|sample-|demo-)./.test(pathname);
 
-  // Before the new page is painted: clear the old message and start at the
-  // top. After "back" (POP) the browser itself returns to the old place.
-  useLayoutEffect(() => {
-    if (lastPathname.current === pathname) return;
-    lastPathname.current = pathname;
-    dispatch({ type: 'changePage' });
-    if (navigationType !== 'POP') window.scrollTo(0, 0);
-  }, [pathname, navigationType]);
+  // All sample notes are in the browser, so every search has its answer at once.
+  const notesSource = useMemo(() => ({ known: (query) => findInNotes(state.notes, query) }), [state.notes]);
 
-  // When the control with the focus is gone (a link to another page, "Delete"),
-  // the keyboard goes on from the page and not from the top of the window.
-  const isFirstRender = useRef(true);
-  useEffect(() => {
-    if (!isFirstRender.current && document.activeElement === document.body) {
-      // No page yet while an unknown address is on its way to Today.
-      document.querySelector('.solidify main')?.focus({ preventScroll: true });
-    }
-    isFirstRender.current = false;
-  }, [pathname, state.notes]);
+  function addNote({ question, text }) {
+    dispatch({ type: 'add', note: newNote({ id: `demo-${crypto.randomUUID()}`, question, text, today: state.today }) });
+  }
 
   const signIn = <AccountFormPage key="signIn" kind="signIn" onLoggedIn={onLoggedIn} />;
 
   return (
-    <SolidifyShell waitingCount={waitingNotes(state).length}>
+    <SolidifyShell waitingCount={waitingNotes(state).length} isDemo>
       <Routes>
-        <Route index element={<TodayPage state={state} dispatch={dispatch} />} />
+        <Route
+          index
+          element={
+            <TodayPage
+              title="Review after 2, 7 and 30 days"
+              state={state}
+              onAction={dispatch}
+              onRestart={() => dispatch({ type: 'start', state: startDemo(todayLocal()) })}
+            />
+          }
+        />
         <Route
           path="notes"
           element={
-            <AllNotesPage notes={state.notes} today={state.today} view={listView} onView={setListView} />
+            <AllNotesPage state={state} isDemo view={listView} onView={setListView} notesSource={notesSource} />
           }
         />
-        <Route path="notes/new" element={<AddNotePage today={state.today} dispatch={dispatch} />} />
+        <Route path="notes/new" element={<AddNotePage today={state.today} isDemo onAdd={addNote} />} />
         <Route
-          path="notes/:id"
-          element={<NotePage notes={state.notes} today={state.today} dispatch={dispatch} />}
+          path={isRealNote ? 'no-note' : 'notes/:id'}
+          element={
+            <NotePage
+              state={state}
+              isDemo
+              onAction={dispatch}
+              onEdit={(id, changes) => dispatch({ type: 'edit', id, ...changes })}
+            />
+          }
         />
         <Route
           path="calendar"
-          element={<CalendarPage state={state} view={calendarView} onView={setCalendarView} />}
+          element={
+            <CalendarPage
+              state={state}
+              isDemo
+              view={calendarView}
+              onView={setCalendarView}
+              notesSource={notesSource}
+            />
+          }
         />
-        <Route path="how-it-works" element={<HowItWorksPage />} />
+        <Route path="how-it-works" element={<HowItWorksPage isDemo />} />
         <Route
           path="create-account"
           element={<AccountFormPage key="create" kind="create" onLoggedIn={onLoggedIn} />}
         />
         <Route path="sign-in" element={signIn} />
-        {/* A link to someone's own page (a note, the history) asks for sign-in first. */}
+        {/* A link to someone's own page (a note, the account) asks for sign-in first. */}
+        {isRealNote && <Route path="notes/:id" element={signIn} />}
         <Route path="items/*" element={signIn} />
         <Route path="history" element={signIn} />
         <Route path="stats" element={signIn} />
+        <Route path="account/*" element={signIn} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
       {pathname !== '/' && (
-        <Toast message={state.before ? state.message : ''} onUndo={() => dispatch({ type: 'undo' })} />
+        <Toast message={state.before ? state.message : ''} onPress={() => dispatch({ type: 'undo' })} />
       )}
     </SolidifyShell>
   );

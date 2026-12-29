@@ -1,5 +1,4 @@
-// The demo runs without the server, so it needs its own copy of the FSRS-6
-// formulas. Only the two grades of the review card are here: GOOD ("I
+// The browser's own copy of the FSRS-6 formulas (see schedule.js for the reason). Only the two grades of the review card are here: GOOD ("I
 // remembered it") and AGAIN ("I forgot it"). The source is
 // src/services/fsrs.service.js; tests/demoSchedule.test.js compares the two.
 const W = [
@@ -19,8 +18,14 @@ export function firstMemory(grade) {
   return { stability: W[value - 1], difficulty: clampDifficulty(rawDifficulty(value)) };
 }
 
+// The chance, from 0 to 1, that a note is still remembered some days after its
+// last answer.
+export function recallAfter(stability, days) {
+  return (1 + (FACTOR * days) / stability) ** DECAY;
+}
+
 export function nextMemory({ stability, difficulty }, grade, elapsedDays) {
-  const recall = (1 + (FACTOR * elapsedDays) / stability) ** DECAY;
+  const recall = recallAfter(stability, elapsedDays);
   const nextStability =
     grade === 'AGAIN'
       ? W[11] * difficulty ** -W[12] * ((stability + 1) ** W[13] - 1) * Math.exp((1 - recall) * W[14])
