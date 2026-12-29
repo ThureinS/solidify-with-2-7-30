@@ -9,7 +9,8 @@ This was played through on a local database on 2026-12-30: the live version kept
 - [x] Thurein has tried a real phone, Safari and VoiceOver (2026-12-30, the demo; signed-in pages come in step 5).
 
 ## 1. A copy of the live database (Thurein, in the Neon console)
-- [ ] Make a branch of `main` with the name `before-redesign`. It is a copy to go back to.
+- [ ] Branches, New branch. Name: `before-redesign`. Parent: the branch of the live site (the default branch, `main` or `production`). With the current data, not "Schema only" and not "Anonymized data". It is a copy to go back to.
+- [ ] Take the tick away from "Automatically delete branch after". Neon sets it to 1 day, and the copy must stay for a week.
 
 ## 2. The migration (Thurein, in a terminal)
 It adds two empty columns to `items`. The connection string is the **direct** one: Neon console, Connect, pooling off. It never goes into a chat. The first line asks for it without showing it or saving it in the history of the shell.

@@ -390,3 +390,23 @@ Each entry has these parts, where there is something to say:
 **Explain it yourself**
 1. "Can move forward without a merge commit": what must be true about the two branches?
 2. The demo worked on the phone. Which parts of the app does that not prove?
+
+## 2026-12-30: The copy of the database would have deleted itself
+
+**Question**: are the steps for the copy exact enough to follow in the Neon console?
+
+**Did, in this order**
+1. Read Neon's documentation about new branches before Thurein started with step 1.
+2. Found that the console ticks "Automatically delete branch after: 1 day" for every new branch.
+3. Wrote the exact choices into step 1 of `docs/launch-redesign.md`: name, parent, current data, no automatic deletion.
+
+**Why**: the plan keeps the copy for a week. With the default, it would be gone after one day, without a warning at the moment we need it.
+- Not chosen: 7 days in the same menu. Then the copy disappears by itself, also when a problem shows up on day 6. Deleting it stays a decision.
+
+**Checked**: in the documentation only (Neon, "Branch expiration"). The console itself is Thurein's.
+
+**Went wrong**: the first version of step 1 said only "make a branch". The rehearsal ran on a local Postgres, which has no such branches, so it could not find this.
+
+**Explain it yourself**
+1. What does a rehearsal at home not show about a service of another company?
+2. A copy nobody can restore from is no copy. How would you check this one?
