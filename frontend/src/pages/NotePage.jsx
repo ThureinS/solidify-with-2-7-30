@@ -103,29 +103,36 @@ export default function NotePage({ notes, today, dispatch }) {
 
   return (
     <ReadingPage title={note.question || note.text}>
-      <Link to="/notes" className="back">
-        All notes
-      </Link>
-      {isEditing ? (
-        <>
-          <h1 className="visually-hidden">Edit this note</h1>
-          <EditNote
-            note={note}
-            onSave={(changes) => {
-              dispatch({ type: 'edit', id, ...changes });
-              closeForm();
-            }}
-            onCancel={closeForm}
-          />
-        </>
-      ) : (
-        <div className="sheet note-sheet">
-          <h1>{note.question || note.text}</h1>
-          {note.question && <p className="lead">{note.text}</p>}
-        </div>
-      )}
+      {/* The note stands in a red pocket, like the cards on Today. The tab of
+          the pocket goes back to the box with all notes. */}
+      <div className="folder">
+        <Link to="/notes" className="folder-tab">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M19 12H5M11 6l-6 6 6 6" />
+          </svg>
+          All notes
+        </Link>
+        {isEditing ? (
+          <>
+            <h1 className="visually-hidden">Edit this note</h1>
+            <EditNote
+              note={note}
+              onSave={(changes) => {
+                dispatch({ type: 'edit', id, ...changes });
+                closeForm();
+              }}
+              onCancel={closeForm}
+            />
+          </>
+        ) : (
+          <div className="sheet note-sheet">
+            <h1>{note.question || note.text}</h1>
+            {note.question && <p className="lead">{note.text}</p>}
+          </div>
+        )}
 
-      <NoteDays note={note} today={today} />
+        <NoteDays note={note} today={today} />
+      </div>
 
       <div className="actions">
         {isDue(note, today) && (

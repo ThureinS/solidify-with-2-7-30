@@ -114,7 +114,12 @@ export default function ReviewCard({
             >
               Show my note
             </button>
-            <button type="button" className="button plain" onClick={onSkip} {...preview('skip')}>
+            <button type="button" className="button quiet" onClick={onSkip} {...preview('skip')}>
+              {!isSecondTry && (
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M4 6h16v14H4zM4 10.5h16M8.5 3v4M15.5 3v4M9 15.3h6M12.8 13l2.3 2.3-2.3 2.3" />
+                </svg>
+              )}
               {isSecondTry ? 'That is enough for today' : 'Skip until tomorrow'}
             </button>
           </div>

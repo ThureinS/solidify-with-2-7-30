@@ -102,7 +102,12 @@ body:has(> #root > .solidify[data-colours='red']) {
 }
 :where(.solidify) :where(a) {
   color: inherit;
-  text-underline-offset: 0.2em;
+}
+/* Only a link inside a sentence has a line: there it is the sign of a link. */
+:where(.solidify) :where(p a) {
+  font-weight: 700;
+  text-decoration: underline 2px var(--accent);
+  text-underline-offset: 0.28em;
 }
 :where(.solidify) h2 {
   font-size: 21px;
@@ -176,16 +181,30 @@ body:has(> #root > .solidify[data-colours='red']) {
   background: var(--ink);
   color: var(--on-ink);
 }
-.solidify .plain {
+/* The second choice next to a main button: a soft colour and no frame. */
+.solidify .quiet {
   border-color: transparent;
-  font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 0.25em;
+  background: var(--tint);
+}
+.solidify .quiet svg,
+.solidify .folder-tab svg {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 /* A touch screen keeps "hover" after a tap, so only a real pointer gets it. */
 @media (hover: hover) {
-  .solidify .button:not(.main, .plain):hover {
+  .solidify .button:not(.main):hover {
     background: var(--hover);
+  }
+  .solidify .quiet.button:hover {
+    border-color: var(--ink);
+    background: var(--tint);
   }
   .solidify .main:hover {
     background: var(--main-hover);
@@ -774,11 +793,54 @@ body:has(> #root > .solidify[data-colours='red']) {
 }
 
 /* 8. One note */
-.solidify .back {
-  display: inline-flex;
+.solidify .folder {
+  position: relative;
+  display: grid;
+  margin-top: 44px;
+  padding: 12px;
+  border-radius: 0 30px 30px;
+  background: var(--pocket);
+  color: #fff;
+}
+.solidify .folder-tab {
+  position: absolute;
+  bottom: calc(100% - 1px);
+  left: 0;
+  display: flex;
   align-items: center;
-  justify-self: start;
-  min-height: 44px;
+  gap: 8px;
+  min-height: 46px;
+  padding: 6px 22px 0 16px;
+  border-radius: 18px 18px 0 0;
+  background: var(--pocket);
+  font-weight: 700;
+  text-decoration: none;
+}
+/* The round inner corner between the tab and the pocket. */
+.solidify .folder-tab::after {
+  content: '';
+  position: absolute;
+  bottom: 1px;
+  left: 100%;
+  width: 16px;
+  height: 16px;
+  background: radial-gradient(circle at 100% 0, transparent 15.5px, var(--pocket) 16px);
+}
+.solidify .folder-tab svg {
+  transition: transform 0.18s ease-out;
+}
+.solidify .folder-tab:focus-visible {
+  outline-color: #fff;
+  outline-offset: -5px;
+}
+@media (hover: hover) {
+  .solidify .folder-tab:hover svg {
+    transform: translateX(-4px);
+  }
+}
+.solidify .folder .sheet {
+  border-radius: 20px;
+  color: var(--dark);
 }
 .solidify .note-sheet {
   display: grid;
@@ -792,24 +854,23 @@ body:has(> #root > .solidify[data-colours='red']) {
 .solidify .edit-note {
   display: grid;
   gap: 18px;
-  max-width: 760px;
   padding: clamp(18px, 3vw, 34px);
 }
 .solidify .note-days {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+  padding: 14px 6px 4px;
 }
 .solidify .note-days li {
-  padding: 5px 14px;
-  border: 2px solid var(--line);
-  border-radius: 99px;
-  font-weight: 600;
+  padding: 6px 14px;
+  border-radius: 8px;
+  background: var(--day);
+  font-weight: 700;
 }
 .solidify .note-days .note-day-today {
-  border-color: var(--ink);
-  background: var(--ink);
-  color: var(--on-ink);
+  background: #fff;
+  color: var(--dark);
 }
 .solidify .answer-log {
   margin-top: 8px;
@@ -1305,7 +1366,7 @@ body:has(> #root > .solidify[data-colours='red']) {
     flex: 1 1 100%;
     min-height: 58px;
   }
-  .solidify .card-actions .plain {
+  .solidify .card-actions .quiet {
     min-height: 46px;
   }
   .solidify .message {
