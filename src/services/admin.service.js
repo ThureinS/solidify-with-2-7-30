@@ -6,7 +6,8 @@ const { DEMO_ACCOUNT_EMAIL } = require('../lib/demoAccount');
 async function listUsers({ page, limit }) {
   const [users, total] = await Promise.all([
     prisma.user.findMany({
-      orderBy: { createdAt: 'asc' },
+      // id: accounts of the same moment keep their order from page to page.
+      orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
       skip: (page - 1) * limit,
       take: limit,
     }),

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { login, register } from '../api';
 import ReadingPage from '../components/ReadingPage';
+import { PASSWORD_RULE, isGoodPassword } from '../password';
 import { problemText } from '../problemText';
 
 const TEXTS = {
@@ -9,15 +10,11 @@ const TEXTS = {
   signIn: { title: 'Sign in', button: 'Sign in', busy: 'Signing in…' },
 };
 
-// The same password rule as the server (src/dto/auth.schemas.js). The server
-// still checks it; here the answer comes without a request.
 function findError(isNew, email, password) {
   if (!/.+@.+\..+/.test(email)) {
     return { field: 'email', message: 'Enter an email address, for example name@example.com.' };
   }
-  if (isNew && (password.length < 8 || !/[A-Za-z]/.test(password) || !/[0-9]/.test(password))) {
-    return { field: 'password', message: 'Use at least 8 characters, with a letter and a number.' };
-  }
+  if (isNew && !isGoodPassword(password)) return { field: 'password', message: PASSWORD_RULE };
   if (!password) return { field: 'password', message: 'Enter your password.' };
   return null;
 }

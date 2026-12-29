@@ -12,7 +12,9 @@ import AllNotesPage from './pages/AllNotesPage';
 import CalendarPage from './pages/CalendarPage';
 import { FIRST_LIST_VIEW, firstCalendarView } from './pages/firstViews';
 import HowItWorksPage from './pages/HowItWorksPage';
+import StatisticsPage from './pages/StatisticsPage';
 import TodayPage from './pages/TodayPage';
+import UsersPage from './pages/UsersPage';
 import { waitingNotes } from './review/reviewReducer';
 import OwnNotePage from './signedIn/OwnNotePage';
 import useNotes from './signedIn/useNotes';
@@ -97,8 +99,12 @@ export default function SignedInApp({ token, user, onNewTokens, onSignOut }) {
           path="account"
           element={<AccountPage token={token} user={user} onNewTokens={onNewTokens} onSignOut={onSignOut} />}
         />
+        <Route path="account/statistics" element={<StatisticsPage token={token} today={state.today} />} />
+        {user.role === 'ADMIN' && <Route path="account/users" element={<UsersPage token={token} me={user} />} />}
+        <Route path="account/*" element={<Navigate to="/account" replace />} />
         <Route path="items/:id" element={<OldNoteLink />} />
         <Route path="history" element={<Navigate to="/calendar" replace />} />
+        <Route path="stats" element={<Navigate to="/account/statistics" replace />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
       {own.problem ? (

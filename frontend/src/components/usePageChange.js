@@ -2,7 +2,8 @@ import { useEffect, useLayoutEffect, useRef } from 'react';
 import { useLocation, useNavigationType } from 'react-router-dom';
 
 // What a browser does by itself when it opens a new page, for the demo and for
-// the signed-in app. notes: every action changes them.
+// the signed-in app. notes: every action changes them; undefined until they
+// are loaded.
 export default function usePageChange(dispatch, notes) {
   const { pathname } = useLocation();
   const navigationType = useNavigationType();
@@ -13,9 +14,9 @@ export default function usePageChange(dispatch, notes) {
   useLayoutEffect(() => {
     if (lastPathname.current === pathname) return;
     lastPathname.current = pathname;
-    dispatch({ type: 'changePage' });
+    if (notes) dispatch({ type: 'changePage' });
     if (navigationType !== 'POP') window.scrollTo(0, 0);
-  }, [pathname, navigationType, dispatch]);
+  }, [pathname, navigationType, dispatch, notes]);
 
   // When the control with the focus is gone (a link to another page, "Delete"),
   // the keyboard goes on from the page and not from the top of the window.

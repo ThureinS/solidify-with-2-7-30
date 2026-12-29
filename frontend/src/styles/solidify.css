@@ -1,7 +1,6 @@
 @import '@fontsource-variable/parkinsans';
 
-/* The redesign. Every rule starts at .solidify, so the signed-in pages that
-   still have the old look are not touched (they move over in milestone 4). */
+/* The look of every page. Every rule starts at .solidify, the frame of the app. */
 
 /* 1. Colours: one green ground, white cards, red pockets. */
 .solidify {
@@ -34,7 +33,8 @@
 }
 
 /* The page behind the app, seen when a phone scrolls past the end. */
-body:has(> #root > .solidify) {
+body {
+  margin: 0;
   background: #a9ddc8;
 }
 
@@ -938,10 +938,11 @@ body:has(> #root > .solidify) {
   margin-left: 3rem;
 }
 .solidify .chart input[type='range'] {
-  /* The thumb is 22px wide: half of it stands outside, so it is under the dot. */
-  width: calc(100% - 3rem + 22px);
+  /* The thumb is 22px wide: half of it stands outside, so it is under the dot.
+     --edge: how far the first and the last point stand inside the plot. */
+  width: calc(100% - 3rem + 22px - 2 * var(--edge, 0px));
   min-height: 44px;
-  margin: 0 -11px 0 calc(3rem - 11px);
+  margin: 0 0 0 calc(3rem - 11px + var(--edge, 0px));
   padding: 0;
   border: 0;
   background: none;
@@ -1255,6 +1256,138 @@ body:has(> #root > .solidify) {
   display: grid;
   gap: 18px;
   padding: clamp(18px, 3vw, 34px);
+}
+
+.solidify .account-name {
+  overflow-wrap: anywhere;
+}
+.solidify .account-parts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  align-items: start;
+  gap: 16px;
+}
+.solidify .account-part {
+  display: grid;
+  justify-items: start;
+  gap: 16px;
+}
+.solidify .account-part .field {
+  width: 100%;
+}
+.solidify .account-part p:empty {
+  display: none;
+}
+.solidify .check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  cursor: pointer;
+}
+.solidify .check input {
+  flex: none;
+  width: 1.4rem;
+  min-height: 0;
+  height: 1.4rem;
+  margin: 0;
+  accent-color: var(--dark);
+}
+.solidify .columns {
+  position: absolute;
+  inset: 0;
+  display: flex;
+}
+/* The whole height is the target, not only the coloured part. */
+.solidify .column {
+  flex: 1 1 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0 1px;
+}
+.solidify .column i {
+  width: 100%;
+  max-width: 24px;
+  border-radius: 4px 4px 0 0;
+  background: var(--level-3);
+}
+.solidify .column-picked i {
+  background: var(--remembered);
+}
+.solidify .chart summary {
+  min-height: 44px;
+  align-content: center;
+  font-weight: 700;
+  cursor: pointer;
+}
+.solidify .chart table {
+  width: 100%;
+  max-width: 30rem;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.solidify .chart :is(th, td) {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+}
+.solidify .chart th {
+  font-weight: 600;
+}
+.solidify .chart th:first-child {
+  text-align: left;
+}
+.solidify .chart thead th {
+  font-size: var(--text-xs);
+}
+.solidify .numbers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 40px;
+  margin: 12px 0 0;
+}
+.solidify .numbers dd {
+  margin: 0;
+  font-size: var(--text-2xl);
+  font-weight: 800;
+  line-height: 1.1;
+}
+.solidify .users {
+  display: grid;
+  gap: 6px;
+}
+.solidify .users li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  min-height: 74px;
+  padding: 12px 20px;
+  border-radius: 12px;
+  background: #fff;
+  overflow-wrap: anywhere;
+}
+.solidify .users .user-suspended {
+  background: var(--under-2);
+}
+.solidify .users small {
+  display: block;
+}
+.solidify .confirm {
+  max-width: min(30rem, calc(100vw - 32px));
+  margin: auto;
+  border: 0;
+  color: var(--dark);
+  overflow-wrap: anywhere;
+}
+.solidify .confirm[open] {
+  display: grid;
+  gap: 14px;
+}
+.solidify .confirm::backdrop {
+  background: #10231b99;
 }
 
 /* 13. Movement */
