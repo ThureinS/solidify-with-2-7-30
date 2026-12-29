@@ -31,7 +31,7 @@ export default function DemoApp({ onLoggedIn }) {
   const notesSource = useMemo(() => ({ known: (query) => findInNotes(state.notes, query) }), [state.notes]);
 
   function addNote({ question, text }) {
-    dispatch({ type: 'add', note: newNote({ id: `demo-${crypto.randomUUID()}`, question, text, today: state.today }) });
+    dispatch({ type: 'add', note: newNote({ id: `demo-${Date.now()}`, question, text, today: state.today }) });
   }
 
   const signIn = <AccountFormPage key="signIn" kind="signIn" onLoggedIn={onLoggedIn} />;

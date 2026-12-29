@@ -13,7 +13,9 @@ if (!['localhost', '127.0.0.1'].includes(new URL(databaseUrl).hostname)) {
 // address. One run of all tests stays below both (about 75 and 6).
 
 // Not the ports of the dev servers, so both can run at the same time.
-const API = 'http://localhost:3100/api/v1';
+// E2E_API_PORT: another port, when a different project already uses 3100.
+const API_PORT = process.env.E2E_API_PORT || '3100';
+const API = `http://localhost:${API_PORT}/api/v1`;
 const SITE = 'http://localhost:4173';
 
 export default defineConfig({
@@ -38,7 +40,7 @@ export default defineConfig({
         JWT_SECRET: 'only-for-tests',
         CORS_ORIGIN: SITE,
         REDIS_URL: '', // no Redis
-        PORT: '3100',
+        PORT: API_PORT,
       },
     },
     {

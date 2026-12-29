@@ -347,3 +347,23 @@ Each entry has these parts, where there is something to say:
 **Explain it yourself**
 1. Why database first and code second? What would a person see the other way round?
 2. Going back means the old code, but not the old database. Why?
+
+## 2026-12-30: Add a note on a phone at home
+
+**Question**: can Thurein try the branch on a real phone, without a Vercel preview?
+
+**Did, in this order**
+1. Served the built pages to the home network and opened them by the address of the computer, `http://192.168...`, with the browser engine of an iPhone.
+2. "Add a note" said "Not saved. The server did not answer", but the demo has no server.
+3. The cause: `crypto.randomUUID()` in `DemoApp.jsx`. Browsers offer it only on `https` and on `localhost`. The note now gets its id from the time.
+4. The browser tests did not start, because another project was using port 3100. The port can now be chosen: `E2E_API_PORT=3110 npm run test:e2e`.
+
+**Why**: the live site has `https`, so visitors would not have met this. But the test on the phone would have failed for a reason that has nothing to do with the phone.
+
+**Checked**: the same steps again, and the note stands in All notes. 183 unit, 23 database and 24 browser tests pass.
+
+**Went wrong**: the message blamed the server. It is the text for every unknown error, and here it pointed the wrong way.
+
+**Explain it yourself**
+1. Why did no earlier test find this? Look at the address the tests use.
+2. When is the time good enough as an id, and when is it not?
