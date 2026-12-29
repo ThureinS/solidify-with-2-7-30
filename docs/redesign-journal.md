@@ -498,3 +498,25 @@ Each entry has these parts, where there is something to say:
 1. Vercel deploys without waiting for CI. When is that dangerous, and what did we do so that it was not?
 2. Why must the signed-in tests never run against the live site?
 3. What is CORS, and why does a page on one address need permission to call an API on another?
+
+## 2026-12-30: The old icon in the browser tab
+
+**Question**: Thurein sent a picture of the live site with the old notes in the new look. Is everything in it right?
+
+**Did, in this order**
+1. Looked at the whole picture, also at the browser around the page. The tab had a purple lightning, not the logo.
+2. Found `frontend/public/favicon.svg`. It came with the very first React files (`f9aabb5`) and nobody had touched it since.
+3. Drew the logo of `SolidifyShell.jsx` into that file, with its colours written out, because an icon cannot read the CSS of the page.
+4. Cut away empty space around it. In a tab the icon is only 16 pixels wide.
+
+**Why**: the icon is what a person looks for between twenty open tabs. It should be the same sign as on the page.
+- Not chosen: a new, simpler icon. The logo can still be read at 16 pixels.
+- Not done: an icon for the home screen of a phone. That needs a PNG, and nobody has asked for it.
+
+**Checked**: drawn at 16, 32 and 64 pixels on two dark and two light backgrounds, in Chromium and WebKit. The build contains the new file.
+
+**Went wrong**: every test and every picture of the redesign showed only the page. A browser test never sees the tab, so the old icon went live.
+
+**Explain it yourself**
+1. Which other parts of a site lie outside the page itself? Think of a link that somebody shares.
+2. Why does the icon file repeat the colours of the CSS, and what must you remember when a colour changes?
