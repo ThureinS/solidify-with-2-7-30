@@ -6,6 +6,11 @@ problems hit, concepts explained) see [`implementation-journey.md`](./implementa
 — that file is the detailed session-by-session log; this one is the
 snapshot of current state.
 
+> **The front end was rebuilt in December 2026.** The parts about front-end
+> files, tabs, the Stats and History pages, Tailwind and Nivo below describe
+> the old one. For the new one read `README.md`, `docs/design-system.md` and
+> ADR 0005 and 0006. The parts about the back end, Neon and Vercel still hold.
+
 ## 1. What this is
 
 A backend (+ bonus frontend) implementing spaced-repetition learning: a user

@@ -1,6 +1,6 @@
 openapi: 3.0.3
 info:
-  title: Spaced Repetition Review Tracker API
+  title: Solidify API
   description: >
     Backend for a personal spaced-repetition learning tracker. Each item
     picks one of two scheduling modes at creation (see CONTEXT.md):

@@ -24,8 +24,8 @@ async function processJob(job) {
   await transporter.sendMail({
     from: process.env.GMAIL_USER,
     to: email,
-    subject: 'Welcome to Interval',
-    text: 'Thanks for signing up to Interval! Start adding items and we\'ll tell you when to review each one: on the Fixed 2-7-30 schedule, or on an Adaptive schedule that follows how well you remember it.',
+    subject: 'Welcome to Solidify',
+    text: 'Thanks for signing up to Solidify! Add a note about something you learned, with its question. We ask you again after 2, 7 and 30 days.',
   });
   console.log(`Sent welcome email to ${email}`);
 }

@@ -1,0 +1,78 @@
+# Design system
+
+The look of Solidify: question cards that come out of a box, on one green
+ground. All of it is in `frontend/src/styles/solidify.css`, in the order of
+the numbers at the top of each part. No CSS library.
+
+## Colours
+
+There is one theme. The names are CSS variables on `.solidify`.
+
+| Name | Colour | For |
+|---|---|---|
+| `--background` | `#a9ddc8` | the ground of every page |
+| white | `#fff` | cards and sheets: what you read or fill in |
+| `--dark` | `#10231b` | text, frames, the main button |
+| `--accent` | `#c41b25` | red: the count of waiting notes, errors, the thumb of a slider |
+| `--pocket` | `#c41b25` | the box the cards go into |
+| `--new` | `#ffd34d` | yellow: the card that just moved, and where it would go |
+| `--tint` | `#cdebdf` | the quiet second button, hover on white |
+| `--level-1` to `--level-4` | light to dark green | how much you did on a day |
+
+Red text stands only on white. On the green ground its contrast is 3.9 to 1,
+and small text needs 4.5 to 1.
+
+## Text
+
+Parkinsans, one font file for all weights, served from our own site.
+
+| Name | Size | For |
+|---|---|---|
+| `--text-xs` | 13 px | labels in tight places |
+| `--text-s` | 15 px | second line, hint |
+| `--text-m` | 17 px | text and buttons |
+| `--text-l` | 18 to 21 px | section title, message |
+| `--text-xl` | 21 to 27 px | question on a card, month |
+| `--text-2xl` | 24 to 38 px | page title |
+| `--text-number` | 64 px | the one big number in the calendar |
+
+Every `font-size` is one of these. They are in `rem`, so they follow the text
+size of the browser. Breakpoints are in `em` for the same reason: a big text
+size gets the layout of a small window.
+
+## Parts
+
+| Part | Class | Rule |
+|---|---|---|
+| Card | `.card` | one question at a time; the edges of the next cards show behind it |
+| Pockets | `.pockets` | where a card goes: 2 days, 7 days, 30 days, finished |
+| Sheet | `.sheet` | a white area for everything that is not a card |
+| Main button | `.button.main` | dark; one per group |
+| Button | `.button` | a frame, no fill |
+| Quiet button | `.button.quiet` | the second choice next to a main button |
+| Message | `Toast` | what just happened, with Undo; never a pop-up |
+| Question first | `ConfirmDialog` | only when Undo cannot take it back, such as suspending an account |
+| Chart | `.chart` | the result as a sentence, the drawing, a slider to pick a point |
+
+## Rules
+
+- **Undo instead of "Are you sure?"** The action happens at once and can be
+  taken back.
+- **No pressure.** No streaks, goals or percentages of what was missed.
+- **Only true numbers.** A number on a page comes from saved answers
+  ([ADR 0003](./adr/0003-showcase-features-must-not-misrepresent-data.md)).
+- **Short texts.** A button says what it does: Remembered, Forgot, Skip until
+  tomorrow.
+- **A line under a word** marks a link inside a sentence, nothing else.
+
+## Accessibility
+
+- Every control works with the keyboard and shows a dark ring with the focus.
+  When a control disappears, the focus goes to the next useful one.
+- A target is at least 44 px high.
+- The name a screen reader says contains the text on the control. Extra words
+  stand in `.visually-hidden`.
+- Colour never says something alone: a word, a number or a place says it too.
+- With "reduce motion" nothing moves.
+- `npm run test:e2e` checks every page with axe in two sizes. Before a release
+  someone also tries the pages with a screen reader and on a real phone.

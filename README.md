@@ -1,32 +1,41 @@
-# Spaced Repetition Review Tracker
+# Solidify
 
-A backend for personal spaced-repetition learning. You save things you've
-learned as short text items, and the system tells you exactly which items to
-review each day using the **2-7-30 method**: the first review is due 2
-calendar days after an item is added; after each completed review, the next
-one is scheduled 7 and then 30 days out from the day you actually completed
-it; after the third review the item is archived. Missing a day costs nothing
-— an overdue item just waits in the queue until you get to it.
+Solidify helps you keep what you learned. You write a short note and the
+question it answers. Solidify asks you that question again after 2, 7 and
+30 days, and each time you say whether you remembered it.
 
-Built as a learning project (course: "AI agent co-pilot backend Express").
-The full step-by-step story — what was built, why, and what went wrong along
-the way — is in [`implementation-journey.md`](./implementation-journey.md).
+**Try it without an account:** https://solidify-with-2-7-30-7dc4.vercel.app
 
-**Just using the app?** See [`user-manual.md`](./user-manual.md).
-**Picking up the codebase?** See [`developer-handover.md`](./developer-handover.md)
-for the architecture overview, data model, and current-state summary.
+- **2, 7, 30 days.** The next date counts from the day you answered, not from
+  the day it was planned. A late answer costs nothing. After the third
+  remembered answer the note is finished. If you forgot it, it starts again
+  at 2 days.
+- **Adaptive dates.** A note can also use FSRS, an open method that picks each
+  date from your answers and shows the chance that you still remember it.
+- **Undo** for every answer, skip, delete and change.
+- **Calendar** with what you answered and what is coming, search, statistics,
+  and a download of all your notes.
 
-**Live API:** https://solidify-with-2-7-30-git-main-thureinss-projects.vercel.app
-(Swagger docs at `/api/v1/docs`)
+**API:** https://solidify-with-2-7-30-git-main-thureinss-projects.vercel.app
+(all endpoints with examples at `/api/v1/docs`)
 
-**Live frontend:** https://solidify-with-2-7-30-7dc4.vercel.app
+It began as the project of a back-end course. More to read:
+
+| | |
+|---|---|
+| [`user-manual.md`](./user-manual.md) | how to use the app |
+| [`CONTEXT.md`](./CONTEXT.md) | the words used in the code |
+| [`docs/adr/`](./docs/adr) | decisions and their reasons |
+| [`docs/design-system.md`](./docs/design-system.md) | colours, text sizes, parts of a page |
+| [`developer-handover.md`](./developer-handover.md) | the back end in detail |
+| [`implementation-journey.md`](./implementation-journey.md) | how the first version was built, step by step |
 
 ## Stack
 
-Node.js + Express, PostgreSQL via Prisma, JWT auth (bcrypt password
-hashing), Zod validation, Vitest for the scheduling-logic tests, Docker
-Compose for the full local stack (Postgres, Redis, API, worker), GitHub
-Actions for CI.
+React and Vite in the front end, with hand-written CSS. Node.js + Express,
+PostgreSQL via Prisma, JWT auth (bcrypt password hashing) and Zod validation
+in the back end. Vitest and Playwright for the tests, Docker Compose for the
+full local stack (Postgres, Redis, API, worker), GitHub Actions for CI.
 
 **Bonus: a background email queue** (BullMQ + Redis + nodemailer) sends a
 welcome email when a user registers. The API and worker never talk to each
@@ -43,11 +52,10 @@ the one piece that *has* to run somewhere long-lived, since a queue
 consumer listens forever and serverless functions fundamentally can't do
 that.
 
-A React (Vite) frontend covering every one of the 14 backend endpoints
-(auth, items CRUD, due/review/skip, export, admin panel) lives in
-[`frontend/`](./frontend) -- bonus scope beyond the original course spec,
-kept isolated with its own `package.json` and not part of the backend's
-CI/deploy. See its README for how to run it.
+The front end lives in [`frontend/`](./frontend) with its own
+`package.json`. A visitor without an account gets the same pages with sample
+notes that stay in the browser
+([ADR 0005](./docs/adr/0005-demo-runs-in-the-browser.md)).
 
 ## Running locally
 
@@ -64,9 +72,15 @@ npx prisma migrate deploy              # applies the committed migrations
 npm run seed                           # creates demo@example.com / Demo1234 (USER)
                                         # and admin@example.com / Admin1234 (ADMIN)
 npm run dev                            # starts the server on :3000, restarts on file changes
-npm test                               # runs the unit tests, no database needed
-npm run test:db                        # runs the API tests on the local Postgres, in their own
-                                        # database "solidify_test" (or set TEST_DATABASE_URL)
+```
+
+Then the front end, in a second terminal:
+
+```bash
+cd frontend
+cp .env.example .env
+npm install
+npm run dev                            # http://localhost:5173
 ```
 
 **Full Docker mode** (API, Postgres, Redis, and the worker all containerized,
@@ -83,6 +97,24 @@ API docs (Swagger UI, every endpoint with an example): `GET /api/v1/docs`.
 
 Proof that the database indexes are used (`EXPLAIN ANALYZE` plans, read in
 plain language): [`docs/query-plans.md`](./docs/query-plans.md).
+
+### Tests
+
+```bash
+npm test                       # rules and helpers, no database needed
+npm run test:db                # the API on a real Postgres
+cd frontend
+npm run lint
+npx playwright install chromium webkit   # once
+npm run test:e2e               # the whole app in Chromium and WebKit (Safari)
+```
+
+`test:db` uses its own database `solidify_test`, `test:e2e` uses
+`solidify_e2e`. Both are made on the local Postgres when they do not exist.
+Another address goes into `TEST_DATABASE_URL` or `E2E_DATABASE_URL`; both
+refuse a database that is not on this computer. The browser tests also check
+every page with axe, a tool that finds accessibility problems. CI runs all
+of this on every push.
 
 ### Safety limits
 
@@ -165,16 +197,19 @@ failed set for inspection).
 | POST | `/api/v1/auth/refresh` | — | `{ refreshToken }`; returns a new pair, the old refresh token stops working |
 | POST | `/api/v1/auth/logout` | — | `{ refreshToken }`; revokes that login's tokens; 204 even if already revoked |
 | GET | `/api/v1/health` | — | liveness check |
-| POST | `/api/v1/items` | user | `{ text, date }` |
-| GET | `/api/v1/items` | user | `?status=active\|archived\|all&page=&limit=` |
+| POST | `/api/v1/items` | user | `{ text, question?, date }` |
+| GET | `/api/v1/items` | user | `?status=active\|archived\|all&due=&q=&page=&limit=`; `due` = one day, `q` = search |
 | GET | `/api/v1/items/due` | user | `?date=YYYY-MM-DD` |
+| GET | `/api/v1/items/upcoming` | user | `?date=`; how many notes wait on each day after it |
 | GET | `/api/v1/items/review-history` | user | `?year=&date=`; active days of one year; `currentStreak` only with `date` |
 | GET | `/api/v1/items/stats` | user | `?date=` optional; weekly counts (empty weeks as 0), items by mode, Adaptive grades |
 | GET | `/api/v1/items/:id` | user | full text + review history |
 | GET | `/api/v1/items/:id/curve` | user | `?date=` optional; `{ points: [] }` for a Fixed item or an Adaptive item with no graded review |
-| PATCH | `/api/v1/items/:id` | user | text only, schedule unchanged |
+| PATCH | `/api/v1/items/:id` | user | text and question, schedule unchanged |
 | DELETE | `/api/v1/items/:id` | user | soft delete |
-| POST | `/api/v1/items/:id/review` | user | `{ date, grade? }`, must be due; `grade` is required for Adaptive, not allowed for Fixed |
+| POST | `/api/v1/items/:id/restore` | user | takes the delete back |
+| POST | `/api/v1/items/:id/undo` | user | takes back the last review, skip, reset or mode switch; one step |
+| POST | `/api/v1/items/:id/review` | user | `{ date, grade? }`, must be due; `grade` is required for Adaptive; Fixed takes `GOOD` or `AGAIN` ([ADR 0006](./docs/adr/0006-forgotten-fixed-notes-start-again.md)) |
 | POST | `/api/v1/items/:id/skip` | user | `{ date }`, pushes due date by 1 day |
 | POST | `/api/v1/items/:id/reset` | user | `{ date }`; schedule starts over, review history stays |
 | POST | `/api/v1/items/:id/mode` | user | `{ mode, date, finalIntervalDays? }`; switches mode, same start-over as reset |
@@ -201,5 +236,4 @@ over to March 2.
   token lasts 30 days and is replaced on every use. More moving parts, but
   a leaked access token is useful for minutes, not a week.
 - **No password recovery, email reminders, file upload or tags** —
-  backlogged deliberately to keep scope to the spec. (Statistics were added
-  later as a bonus: the Stats tab and the review-history page.)
+  backlogged deliberately to keep scope to the spec.
