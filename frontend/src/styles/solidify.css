@@ -233,7 +233,8 @@ body:has(> #root > .solidify) {
   background: #fff;
   color: var(--dark);
 }
-.solidify .tabs svg {
+.solidify .tabs svg,
+.solidify .phone-only {
   display: none;
 }
 .solidify .count {
@@ -257,37 +258,44 @@ body:has(> #root > .solidify) {
   white-space: nowrap;
 }
 
-/* 4. Today: the title and the card stand in the middle of the free space, the
-   pockets at the bottom of the window. The auto margins do that. */
+/* 4. Today: heading, card, pockets. The same gap stands between all of them.
+   It never gets smaller: a low window scrolls a little instead. The auto
+   margins put the heading and the card in the middle of the free space. */
 .solidify .today {
-  --card-width: min(700px, calc(100vw - 48px));
+  --card-width: min(640px, calc(100vw - 48px));
+  --gap: clamp(36px, 5.4vh, 56px);
   flex: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 4px 20px 20px;
+  padding: 0 20px 20px;
+}
+.solidify .today-heading {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: calc(var(--gap) / 2);
 }
 .solidify .today-title {
-  max-width: 34em;
-  margin-top: auto;
-  font-size: clamp(20px, 1.9vw, 27px);
+  font-size: clamp(20px, 1.8vw, 26px);
   font-weight: 700;
+  line-height: 1.3;
   text-align: center;
 }
+/* As high as the undo button, so the card does not jump when it comes. */
 .solidify .message {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 4px 14px;
-  min-height: 62px;
-  margin-bottom: auto;
-  padding: 16px 0 4px;
+  gap: 16px;
+  min-height: 44px;
   font-weight: 600;
   text-align: center;
   text-wrap: balance;
 }
 .solidify .message .button {
+  flex: none;
   min-height: 44px;
 }
 
@@ -295,7 +303,7 @@ body:has(> #root > .solidify) {
   position: relative;
   display: grid;
   width: var(--card-width);
-  margin-top: clamp(18px, 3.2vh, 32px);
+  margin: var(--gap) 0 auto;
 }
 /* The cards that wait under the open one. */
 .solidify .under {
@@ -306,11 +314,11 @@ body:has(> #root > .solidify) {
 }
 .solidify .under:nth-of-type(1) {
   background: var(--under-1);
-  transform: rotate(-2.6deg) translate(-8px, 5px);
+  transform: rotate(-1.7deg) translate(-7px, 3px);
 }
 .solidify .under:nth-of-type(2) {
   background: var(--under-2);
-  transform: rotate(1.9deg) translate(7px, 3px);
+  transform: rotate(1.2deg) translate(6px, 2px);
 }
 .solidify .under.under-new {
   background: var(--new);
@@ -325,8 +333,8 @@ body:has(> #root > .solidify) {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  min-height: clamp(290px, 40vh, 372px);
-  padding: clamp(20px, 2.6vw, 34px);
+  min-height: clamp(270px, 34vh, 320px);
+  padding: clamp(20px, 2.2vw, 30px);
   border-radius: 26px;
   background: #fff;
   box-shadow: 0 12px 36px #0003;
@@ -349,7 +357,7 @@ body:has(> #root > .solidify) {
   font-weight: 500;
 }
 .solidify .card h2 {
-  font-size: clamp(24px, 2.4vw, 34px);
+  font-size: clamp(24px, 2vw, 29px);
   font-weight: 700;
   line-height: 1.22;
   letter-spacing: -0.015em;
@@ -369,17 +377,18 @@ body:has(> #root > .solidify) {
 }
 .solidify .card-form {
   display: grid;
-  gap: 12px;
+  gap: 16px;
   margin-top: auto;
   padding-top: 8px;
 }
+/* The gap has room for the focus ring of a button. */
 .solidify .card-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 14px;
 }
 .solidify .card-actions .button {
-  min-height: 56px;
+  min-height: 54px;
   padding-inline: 22px;
 }
 .solidify .answers {
@@ -413,7 +422,7 @@ body:has(> #root > .solidify) {
   justify-items: center;
   gap: 20px;
   max-width: 720px;
-  margin-top: auto;
+  margin: var(--gap) 0 auto;
   font-size: 19px;
   text-align: center;
 }
@@ -424,6 +433,7 @@ body:has(> #root > .solidify) {
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 12px;
   width: min(1240px, 100%);
+  margin-top: var(--gap);
   color: #fff;
   text-decoration: none;
 }
@@ -512,7 +522,7 @@ body:has(> #root > .solidify) {
 .solidify .reading-page {
   display: grid;
   align-content: start;
-  gap: 22px;
+  gap: 28px;
   width: 100%;
   max-width: 1120px;
   margin: 0 auto;
@@ -529,7 +539,7 @@ body:has(> #root > .solidify) {
 .solidify .actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 14px;
 }
 .solidify .done .actions {
   justify-content: center;
@@ -813,6 +823,7 @@ body:has(> #root > .solidify) {
 /* 9. Add a note: the card stands where it stands on Today. */
 .solidify .add-page {
   --card-width: 100%;
+  --gap: 34px;
   gap: 0;
   justify-items: center;
   max-width: 740px;
@@ -839,7 +850,7 @@ body:has(> #root > .solidify) {
   flex-wrap: wrap;
   justify-content: center;
   gap: 8px 10px;
-  margin-top: 30px;
+  margin-top: var(--gap);
   font-weight: 600;
 }
 .solidify .ask-dates li {
@@ -852,6 +863,7 @@ body:has(> #root > .solidify) {
 }
 .solidify .add-page .note {
   margin-top: 14px;
+  text-wrap: balance;
   text-align: center;
 }
 
@@ -1169,18 +1181,32 @@ body:has(> #root > .solidify) {
   }
 }
 
-@media (min-width: 901px) and (max-height: 700px) {
-  .solidify .deck {
-    margin-top: 14px;
+/* A low window: smaller parts, so the gaps can stay. */
+@media (min-width: 761px) and (max-height: 800px) {
+  .solidify .top-bar {
+    padding-block: 10px;
+  }
+  .solidify .today {
+    --gap: 34px;
+  }
+  .solidify .today-heading {
+    padding-top: 10px;
   }
   .solidify .card {
-    gap: 8px;
-    min-height: 270px;
-    padding: 20px 28px;
+    gap: 10px;
+    min-height: 0;
+    padding: 24px 28px;
   }
-  .solidify .message {
-    min-height: 54px;
-    padding-top: 10px;
+  .solidify .card h2 {
+    font-size: 25px;
+  }
+  .solidify .day b {
+    height: 30px;
+  }
+}
+@media (min-width: 761px) and (max-height: 700px) {
+  .solidify .days {
+    display: none;
   }
 }
 
@@ -1265,15 +1291,21 @@ body:has(> #root > .solidify) {
   }
 
   .solidify .today {
-    --card-width: calc(100vw - 40px);
-    padding: 4px 16px 20px;
+    --card-width: calc(100vw - 44px);
+    --gap: 32px;
+    padding: 0 16px 24px;
   }
   .solidify .today-title {
     font-size: 18px;
     line-height: 1.3;
   }
-  .solidify .deck {
-    margin-top: 22px;
+  /* After an answer the message takes the place of the title. */
+  .solidify .has-news .today-title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
   .solidify .card {
     gap: 10px;
@@ -1284,18 +1316,40 @@ body:has(> #root > .solidify) {
   .solidify .under {
     border-radius: 22px;
   }
-  .solidify .card-actions .button {
+  .solidify .answers .button {
     flex: 1 1 100%;
-    min-height: 58px;
   }
-  .solidify .card-actions .quiet {
-    min-height: 46px;
-    padding-inline: 10px;
+  .solidify .card-form .card-actions {
+    flex-wrap: nowrap;
+  }
+  .solidify .card-form .button {
+    flex: 1 1 0;
+    padding: 6px;
+    text-align: center;
+  }
+  .solidify .card-form .main {
+    flex-grow: 1.25;
+  }
+  .solidify .quiet svg {
+    display: none;
+  }
+  .solidify .skip-until {
+    display: block;
+    font-size: 14px;
+    font-weight: 500;
   }
   .solidify .message {
-    min-height: 58px;
-    padding-top: 14px;
+    min-height: 48px;
     font-size: 16px;
+    line-height: 1.4;
+  }
+  .solidify .has-news {
+    width: var(--card-width);
+  }
+  .solidify .has-news .message {
+    justify-content: space-between;
+    width: 100%;
+    text-align: left;
   }
   .solidify .pockets {
     gap: 6px;
@@ -1318,6 +1372,9 @@ body:has(> #root > .solidify) {
   .solidify .wide-only {
     display: none;
   }
+  .solidify .phone-only {
+    display: inline;
+  }
 
   .solidify .reading-page {
     padding-inline: 16px;
@@ -1326,7 +1383,7 @@ body:has(> #root > .solidify) {
     border-radius: 20px;
   }
   .solidify .toast {
-    bottom: 84px;
+    bottom: 90px;
     justify-content: space-between;
     width: calc(100vw - 32px);
   }
@@ -1391,11 +1448,14 @@ body:has(> #root > .solidify) {
   .solidify .top-bar {
     padding-block: 7px;
   }
+  .solidify .today {
+    --gap: 26px;
+  }
+  .solidify .today-heading {
+    padding-top: 6px;
+  }
   .solidify .today-title {
     font-size: 16.5px;
-  }
-  .solidify .deck {
-    margin-top: 12px;
   }
   .solidify .card {
     gap: 7px;
@@ -1405,8 +1465,11 @@ body:has(> #root > .solidify) {
     font-size: 20.5px;
   }
   .solidify .card-form {
-    gap: 8px;
+    gap: 12px;
     padding-top: 4px;
+  }
+  .solidify .today:has(.card-turned) .message {
+    min-height: 0;
   }
   .solidify .today:has(.card-turned) .today-title {
     position: absolute;
@@ -1417,12 +1480,22 @@ body:has(> #root > .solidify) {
   }
 }
 
+@media (max-width: 350px) {
+  .solidify .card-form .button {
+    padding-inline: 6px;
+    font-size: 15.5px;
+  }
+  .solidify .skip-until,
+  .solidify .pocket {
+    font-size: 13px;
+  }
+}
+
 @media (max-width: 380px) {
   .solidify .tabs {
     inset-inline: 6px;
   }
   .solidify .tabs a {
-    flex: 1 1 auto;
     font-size: 12px;
   }
   .solidify .month-top h2 {

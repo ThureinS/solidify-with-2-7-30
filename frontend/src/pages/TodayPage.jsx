@@ -76,31 +76,40 @@ export default function TodayPage({ state, dispatch }) {
 
   return (
     <main className="today" ref={page} tabIndex={-1}>
+      <div className={`today-heading ${state.before ? 'has-news' : ''}`}>
+        {note && <h1 className="today-title">Solidify asks you about what you learned after 2, 7 and 30 days</h1>}
+        <div className="message">
+          <span role="status">{message}</span>
+          {state.before && (
+            <button type="button" className="button" onClick={() => act({ type: 'undo' })}>
+              Undo
+            </button>
+          )}
+        </div>
+      </div>
+
       {note ? (
-        <>
-          <h1 className="today-title">Solidify asks you about what you learned after 2, 7 and 30 days</h1>
-          <section className="deck" aria-label="Review">
-            {waiting.length > 2 && <i className={state.wentBack ? 'under under-new' : 'under'} />}
-            {waiting.length > 1 && (
-              <i className={state.wentBack && waiting.length === 2 ? 'under under-new' : 'under'} />
-            )}
-            <ReviewCard
-              key={`${note.id} ${noteIsOpen} ${isSecondTry}`}
-              note={note}
-              today={today}
-              isOpen={noteIsOpen}
-              isSecondTry={isSecondTry}
-              waitingCount={waiting.length}
-              typedAnswer={state.typedAnswer}
-              afterRemembered={afterRemembered}
-              onShow={(typedAnswer) => act({ type: 'show', typedAnswer })}
-              onRemembered={() => act({ type: 'remembered' }, { typing: typing && nextNeedsAnswer })}
-              onForgot={() => act({ type: 'forgot' }, { typing: typing && nextNeedsAnswer })}
-              onSkip={() => act({ type: 'skip' })}
-              onPreview={setPreviewed}
-            />
-          </section>
-        </>
+        <section className="deck" aria-label="Review">
+          {waiting.length > 2 && <i className={state.wentBack ? 'under under-new' : 'under'} />}
+          {waiting.length > 1 && (
+            <i className={state.wentBack && waiting.length === 2 ? 'under under-new' : 'under'} />
+          )}
+          <ReviewCard
+            key={`${note.id} ${noteIsOpen} ${isSecondTry}`}
+            note={note}
+            today={today}
+            isOpen={noteIsOpen}
+            isSecondTry={isSecondTry}
+            waitingCount={waiting.length}
+            typedAnswer={state.typedAnswer}
+            afterRemembered={afterRemembered}
+            onShow={(typedAnswer) => act({ type: 'show', typedAnswer })}
+            onRemembered={() => act({ type: 'remembered' }, { typing: typing && nextNeedsAnswer })}
+            onForgot={() => act({ type: 'forgot' }, { typing: typing && nextNeedsAnswer })}
+            onSkip={() => act({ type: 'skip' })}
+            onPreview={setPreviewed}
+          />
+        </section>
       ) : (
         <DoneForToday
           notes={notes}
@@ -109,15 +118,6 @@ export default function TodayPage({ state, dispatch }) {
           onRestart={() => act({ type: 'restart', today: todayLocal() })}
         />
       )}
-
-      <div className="message">
-        <span role="status">{message}</span>
-        {state.before && (
-          <button type="button" className="button" onClick={() => act({ type: 'undo' })}>
-            Undo
-          </button>
-        )}
-      </div>
 
       <Pockets notes={notes} today={today} landedOn={landedOn} aimedAt={aimedAt()} />
     </main>

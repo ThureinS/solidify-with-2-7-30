@@ -8,6 +8,7 @@ const TABS = [
   {
     to: '/how-it-works',
     label: 'How it works',
+    shortLabel: 'Guide', // a phone has no room for the long one
     icon: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.7M12 16.8v.1',
   },
 ];
@@ -26,12 +27,19 @@ export default function SolidifyShell({ waitingCount, children }) {
           Solidify
         </Link>
         <nav className="tabs" aria-label="Main">
-          {TABS.map(({ to, label, icon }) => (
+          {TABS.map(({ to, label, shortLabel, icon }) => (
             <NavLink key={to} to={to} end={to === '/'}>
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d={icon} />
               </svg>
-              {label}
+              {shortLabel ? (
+                <>
+                  <span className="wide-only">{label}</span>
+                  <span className="phone-only">{shortLabel}</span>
+                </>
+              ) : (
+                label
+              )}
               {to === '/' && waitingCount > 0 && (
                 <b className="count">
                   {waitingCount}
