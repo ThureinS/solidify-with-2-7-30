@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import {
   getMe,
   logout,
@@ -6,6 +7,8 @@ import {
   storeRefreshToken,
   clearRefreshToken,
   setAuthHandlers,
+  TOKEN_KEY,
+  userIdOf,
 } from './api';
 import LoadProblem from './ui/LoadProblem';
 import Button from './ui/Button';
@@ -14,8 +17,6 @@ import SolidifyShell from './components/SolidifyShell';
 import DemoApp from './DemoApp';
 import SignedInApp from './SignedInApp';
 
-const TOKEN_KEY = 'token';
-
 function App() {
   const [token, setToken] = useState(() => localStorage.getItem(TOKEN_KEY));
   const [user, setUser] = useState(null);
@@ -23,6 +24,10 @@ function App() {
   // offline), so the page can offer to try again. A new attempt asks again.
   const [meError, setMeError] = useState(null);
   const [attempt, setAttempt] = useState(0);
+  // Why the session ended by itself. It shows until the person goes to another
+  // page: every page has its own location.key.
+  const [ended, setEnded] = useState(null); // { reason, key }
+  const { key } = useLocation();
 
   // Also used by login and change-password, both of which hand back a fresh
   // { accessToken, refreshToken } pair the same way a token refresh does.
@@ -30,6 +35,7 @@ function App() {
     localStorage.setItem(TOKEN_KEY, accessToken);
     if (refreshToken) storeRefreshToken(refreshToken);
     setMeError(null);
+    setEnded(null);
     setToken(accessToken);
   }
 
@@ -44,10 +50,28 @@ function App() {
     setUser(null);
   }
 
+  function handleSessionEnd(reason) {
+    handleLogout();
+    setEnded({ reason, key });
+  }
+
   // Re-registered every render (cheap: two variable assignments) rather than
   // once in a useEffect, so api.js's single-flight refresh always calls the
   // current closures instead of ones captured stale from an earlier render.
-  setAuthHandlers({ onTokensRefreshed: handleLoggedIn, onAuthExpired: handleLogout });
+  setAuthHandlers({ onTokensRefreshed: handleLoggedIn, onSessionEnd: handleSessionEnd });
+
+  // All tabs have the same session. When another tab signs out, signs in or gets
+  // a new token, this one follows, so a note never goes to the wrong account.
+  useEffect(() => {
+    function followOtherTab(event) {
+      if (event.key !== TOKEN_KEY && event.key !== null) return;
+      const newToken = localStorage.getItem(TOKEN_KEY);
+      setToken(newToken);
+      setUser((old) => (newToken && old?.id === userIdOf(newToken) ? old : null));
+    }
+    window.addEventListener('storage', followOtherTab);
+    return () => window.removeEventListener('storage', followOtherTab);
+  }, []);
 
   // Learn who we are whenever the token changes (mount + after login).
   useEffect(() => {
@@ -76,7 +100,7 @@ function App() {
   }, [token, attempt]);
 
   // A visitor gets the whole product with sample notes.
-  if (!token) return <DemoApp onLoggedIn={handleLoggedIn} />;
+  if (!token) return <DemoApp onLoggedIn={handleLoggedIn} endedBecause={ended?.key === key ? ended.reason : ''} />;
 
   // A token in storage isn't proof of a live session: it may have expired.
   // Until /auth/me answers, show no notes at all.
@@ -99,7 +123,8 @@ function App() {
     );
   }
 
-  return <SignedInApp token={token} user={user} onNewTokens={handleLoggedIn} onSignOut={handleLogout} />;
+  // key: another person starts with an empty page.
+  return <SignedInApp key={user.id} token={token} user={user} onNewTokens={handleLoggedIn} onSignOut={handleLogout} />;
 }
 
 export default App;

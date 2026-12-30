@@ -1,0 +1,29 @@
+/* "High contrast" in Windows: the browser replaces all our colours with a few of
+   its own. What is told with a background gets one of those here. */
+@media (forced-colors: active) {
+  .solidify .tabs a[aria-current],
+  .solidify .choice-bar .button[aria-pressed='true'],
+  .solidify .calendar-day[aria-pressed='true'],
+  .solidify .year button[aria-pressed='true'],
+  .solidify .progress .progress-done {
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+  .solidify :is(.day-level-1, .day-level-2, .day-level-3, .day-level-4) {
+    border: 2px solid CanvasText;
+  }
+  .solidify .day-to-come {
+    border: 2px dashed CanvasText;
+  }
+  .solidify .field-box label {
+    background: Canvas;
+  }
+  .solidify .plot polyline {
+    stroke: CanvasText;
+  }
+  .solidify .plot-dot {
+    background: Highlight;
+    forced-color-adjust: none;
+  }
+}

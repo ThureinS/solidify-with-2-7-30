@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { login, register } from '../api';
 import { PASSWORD_RULE, isGoodPassword } from '../password';
@@ -12,7 +12,7 @@ import useForm from '../ui/useForm';
 const TEXTS = {
   create: {
     title: 'Create an account',
-    lead: 'Keep your own notes. It starts empty.',
+    lead: 'Your own notes, on every device. It starts empty.',
     button: 'Create account',
     busy: 'Creating your account…',
   },
@@ -20,9 +20,11 @@ const TEXTS = {
 };
 
 // One form for "Create an account" and "Sign in". kind is 'create' or 'signIn'.
-export default function AccountFormPage({ kind, onLoggedIn }) {
+// lead: another first line than the usual one.
+export default function AccountFormPage({ kind, lead, onLoggedIn }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const createdEmail = useRef(null); // the account exists, only signing in failed
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const isNew = kind === 'create';
@@ -38,7 +40,15 @@ export default function AccountFormPage({ kind, onLoggedIn }) {
   }
 
   async function send() {
-    if (isNew) await register(email.trim(), password);
+    if (isNew && createdEmail.current !== email.trim()) {
+      try {
+        await register(email.trim(), password);
+      } catch (err) {
+        if (err.status === 409) err.message = 'This email already has an account. Sign in instead.';
+        throw err;
+      }
+      createdEmail.current = email.trim();
+    }
     const { accessToken, refreshToken } = await login(email.trim(), password);
     // A link to someone's own page (a note, the history) stays where it is.
     if (pathname === '/create-account' || pathname === '/sign-in') navigate('/', { replace: true });
@@ -48,7 +58,7 @@ export default function AccountFormPage({ kind, onLoggedIn }) {
   const form = useForm({ findError, onSend: send });
 
   return (
-    <ReadingPage title={texts.title} lead={texts.lead} className="account-page">
+    <ReadingPage title={texts.title} lead={lead || texts.lead} className="account-page">
       <Sheet as="form" className="form" {...form.formProps}>
         <Field
           name="email"

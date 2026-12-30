@@ -19,7 +19,8 @@ import { newNote, reviewReducer, waitingNotes } from './review/reviewReducer';
 
 // What a visitor sees without an account: the whole product with sample notes.
 // The notes live here, above the pages, so they survive a change of tab.
-export default function DemoApp({ onLoggedIn }) {
+// endedBecause: why a signed-in person is suddenly here, or ''.
+export default function DemoApp({ onLoggedIn, endedBecause }) {
   const [state, dispatch] = useReducer(reviewReducer, undefined, () => startDemo(todayLocal()));
   const [listView, setListView] = useState(FIRST_LIST_VIEW);
   const [calendarView, setCalendarView] = useState(() => firstCalendarView(state.today));
@@ -35,7 +36,10 @@ export default function DemoApp({ onLoggedIn }) {
     dispatch({ type: 'add', note: newNote({ id: `demo-${Date.now()}`, question, text, today: state.today }) });
   }
 
-  const signIn = <AccountFormPage key="signIn" kind="signIn" onLoggedIn={onLoggedIn} />;
+  const signIn = <AccountFormPage key="signIn" kind="signIn" lead={endedBecause} onLoggedIn={onLoggedIn} />;
+
+  // Without a word, the sample notes would look like the person's own notes.
+  if (endedBecause) return <SolidifyShell isDemo>{signIn}</SolidifyShell>;
 
   return (
     <SolidifyShell waitingCount={waitingNotes(state).length} isDemo>
@@ -44,7 +48,7 @@ export default function DemoApp({ onLoggedIn }) {
           index
           element={
             <TodayPage
-              title="Review after 2, 7 and 30 days"
+              title="Remember what you learned"
               state={state}
               onAction={dispatch}
               onRestart={() => dispatch({ type: 'start', state: startDemo(todayLocal()) })}
@@ -97,7 +101,11 @@ export default function DemoApp({ onLoggedIn }) {
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
       {pathname !== '/' && (
-        <Toast message={state.before ? state.message : ''} onPress={() => dispatch({ type: 'undo' })} />
+        <Toast
+          message={state.before ? state.message : ''}
+          number={state.messageNumber}
+          onPress={() => dispatch({ type: 'undo' })}
+        />
       )}
     </SolidifyShell>
   );

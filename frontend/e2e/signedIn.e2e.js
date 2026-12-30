@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { expectGoodPage, openTab, signIn } from './helpers';
+import { expectGoodPage, openTab, pressOnCard, signIn } from './helpers';
 
 // The two accounts of prisma/seed.js.
 const SEEDED = ['demo@example.com', 'Demo1234'];
@@ -25,12 +25,12 @@ test('a new account: add a note, answer it, undo, delete, sign out', async ({ pa
   // With adaptive dates a note waits for its first answer today.
   await page.getByRole('button', { name: 'Use adaptive dates' }).click();
   await page.getByRole('button', { name: 'Answer it now' }).click();
-  await page.getByRole('button', { name: 'Show my note' }).click();
-  await page.getByRole('button', { name: 'Remembered' }).click();
+  await pressOnCard(page.getByRole('button', { name: 'Show my note' }));
+  await pressOnCard(page.getByRole('button', { name: 'Remembered' }));
   await expect(page.getByRole('heading', { name: 'Done for today' })).toBeVisible();
   await page.getByRole('button', { name: 'Undo' }).click();
   await expect(page.getByRole('button', { name: 'Remembered' })).toBeVisible();
-  await page.getByRole('button', { name: 'Remembered' }).click();
+  await pressOnCard(page.getByRole('button', { name: 'Remembered' }));
   await expect(page.getByRole('heading', { name: 'Done for today' })).toBeVisible();
 
   // After a refresh everything comes from the server.
@@ -82,4 +82,14 @@ test('an admin sees the users and is asked before a suspend', async ({ page }) =
   await page.getByRole('button', { name: 'Cancel' }).click();
   await expect(page.getByRole('dialog')).toBeHidden();
   await expectGoodPage(page);
+});
+
+test('when the session ends by itself, the page says so', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => localStorage.setItem('token', 'too.old.now'));
+  await page.goto('/notes');
+  await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible();
+  await expect(page.getByText(/^Your session has ended/)).toBeVisible();
+  await page.getByRole('link', { name: 'Keep using the demo' }).click();
+  await expect(page.getByRole('region', { name: 'Review' })).toBeVisible();
 });

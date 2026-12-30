@@ -17,6 +17,7 @@ export function startState({ today, notes, history, message = '', forgottenIds =
     noteIsOpen: false, // true after "Show my note"
     typedAnswer: '',
     message,
+    messageNumber: 0, // counts the messages, so the same text twice is still a new one
     landedOn: null, // the date, or 'finished', where the last card went
     wentBack: false, // the last card was forgotten and is under the deck again
     before: null, // the state that "undo" returns to
@@ -111,6 +112,7 @@ function answer(state, remembered) {
     pickedId: null,
     noteIsOpen: false,
     typedAnswer: '',
+    messageNumber: state.messageNumber + 1,
     before: state,
   };
 
@@ -137,7 +139,15 @@ function answer(state, remembered) {
 
 function skip(state) {
   const note = waitingNotes(state)[0];
-  const next = { ...state, pickedId: null, noteIsOpen: false, typedAnswer: '', wentBack: false, before: state };
+  const next = {
+    ...state,
+    pickedId: null,
+    noteIsOpen: false,
+    typedAnswer: '',
+    messageNumber: state.messageNumber + 1,
+    wentBack: false,
+    before: state,
+  };
 
   // A forgotten note already has its new date. Skipping only ends the practice.
   if (state.forgottenIds.includes(note.id)) {
@@ -161,7 +171,17 @@ const NOTHING_TO_SAY = { message: '', landedOn: null, wentBack: false, before: n
 
 // For the actions of the other pages: say what happened and offer "undo".
 function change(state, changes, message) {
-  return { ...state, ...NOTHING_TO_SAY, noteIsOpen: false, typedAnswer: '', ...changes, message, before: state };
+  const messageNumber = state.messageNumber + 1;
+  return {
+    ...state,
+    ...NOTHING_TO_SAY,
+    noteIsOpen: false,
+    typedAnswer: '',
+    ...changes,
+    message,
+    messageNumber,
+    before: state,
+  };
 }
 
 // A note as it is right after "Add note". The API answers with the same fields.
@@ -203,7 +223,7 @@ function startOver(state, id, mode) {
       notes: changeNote(state.notes, id, startOfLife(mode ?? note.mode, state.today, note.finalIntervalDays)),
       forgottenIds: state.forgottenIds.filter((forgottenId) => forgottenId !== id),
     },
-    'Started over today.',
+    mode ? `${mode === 'ADAPTIVE' ? 'Adaptive dates' : 'Dates after 2, 7, 30 days'}. Started over today.` : 'Started over today.',
   );
 }
 

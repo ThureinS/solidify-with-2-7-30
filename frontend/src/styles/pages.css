@@ -9,6 +9,7 @@
   padding: clamp(20px, 4vw, 52px) 20px 110px;
 }
 .solidify .lead {
+  overflow-wrap: anywhere;
   max-width: 44em;
 }
 /* A note keeps the line breaks that a person typed. */
@@ -71,6 +72,10 @@
 }
 .solidify .note-rows small {
   display: block;
+  /* Room for Burmese and Thai letters, which go further down. The margin takes
+     it back, so the row stays as high as it was. */
+  margin-block: -0.35em;
+  padding-block: 0.35em;
   font-size: var(--text-s);
   line-height: 1.4;
   overflow: hidden;
@@ -650,9 +655,6 @@
 }
 .solidify .account-page {
   max-width: 30rem;
-}
-.solidify .account-name {
-  overflow-wrap: anywhere;
 }
 .solidify .account-parts {
   display: grid;

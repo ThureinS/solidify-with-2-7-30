@@ -9,6 +9,6 @@ export function startDemo(today) {
     today,
     notes,
     history: withNoteReviews(sampleHistory(today), notes),
-    message: 'These are sample notes. Try one.',
+    message: 'We ask you after 2, 7 and 30 days. Try these sample notes.',
   });
 }

@@ -48,7 +48,8 @@ async function revokeAllRefreshTokensForUser(userId) {
 
 async function registerUser({ email, password }) {
   const passwordHash = await bcrypt.hash(password, SALT_ROUNDS);
-  const user = await prisma.user.create({ data: { email, passwordHash } });
+  // In small letters, so Name@example.com and name@example.com are one account.
+  const user = await prisma.user.create({ data: { email: email.toLowerCase(), passwordHash } });
 
   // Fire-and-forget: never awaited inline, so a queue/Redis failure can't
   // turn a successful signup into a 500.
@@ -62,7 +63,10 @@ async function registerUser({ email, password }) {
 }
 
 async function loginUser({ email, password }) {
-  const user = await prisma.user.findUnique({ where: { email } });
+  // The first look-up is for old accounts, which were saved with their capitals.
+  const user =
+    (await prisma.user.findUnique({ where: { email } })) ??
+    (await prisma.user.findUnique({ where: { email: email.toLowerCase() } }));
 
   // Same message whether the email doesn't exist or the password is wrong --
   // telling them apart would confirm which emails are registered.

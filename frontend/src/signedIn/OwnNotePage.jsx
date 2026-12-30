@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { getItem } from '../api';
 import LoadProblem from '../ui/LoadProblem';
@@ -11,7 +11,9 @@ import { toNote } from './loadNotes';
 // loaded again, this note may be missing again.
 export default function OwnNotePage({ token, loadCount, state, dispatch, onAction, onEdit }) {
   const { id } = useParams();
-  const isHere = state.notes.some((note) => note.id === id);
+  const note = state.notes.find((candidate) => candidate.id === id);
+  const isHere = Boolean(note);
+  const lastSeen = useRef(null); // the note as it was before everything was loaded again
   const [askedFor, setAskedFor] = useState(isHere ? `${id} ${loadCount}` : null);
   const [error, setError] = useState(null);
   const [attempt, setAttempt] = useState(0);
@@ -38,9 +40,16 @@ export default function OwnNotePage({ token, loadCount, state, dispatch, onActio
 
   // Once it was here, a missing note was deleted. Do not ask for it again.
   useEffect(() => {
+    if (note) lastSeen.current = note;
     if (isHere) setAskedFor(wanted);
-  }, [isHere, wanted]);
+  }, [note, isHere, wanted]);
 
+  // While it loads again, the page stays: someone may be writing in the form.
+  if (mustLoad && !error && lastSeen.current) {
+    const before = { ...state, notes: [...state.notes, lastSeen.current] };
+    const wait = () => {}; // no action before the note is back
+    return <NotePage state={before} onAction={wait} onEdit={onEdit} />;
+  }
   if (mustLoad) {
     return (
       <ReadingPage title="Note" hasHeading={false}>

@@ -3,7 +3,9 @@ import { todayLocal } from './dates';
 export { todayLocal };
 
 const BASE_URL = import.meta.env.VITE_API_URL;
+export const TOKEN_KEY = 'token';
 const REFRESH_TOKEN_KEY = 'refreshToken';
+const SESSION_ENDED = 'Your session has ended. Sign in again to see your notes.';
 
 // api.js owns the refresh token in storage: it's the only code that needs to
 // read it (to refresh) or write it (after login/rotation/change-password).
@@ -19,54 +21,79 @@ export function clearRefreshToken() {
   localStorage.removeItem(REFRESH_TOKEN_KEY);
 }
 
-// App.jsx registers these once so this module can hand back a refreshed
-// access token (same shape as a successful login) or end the session
-// (refresh token missing/invalid/reused) without importing App.jsx itself.
+// App.jsx registers these so this module can hand back a refreshed access token
+// (same shape as a successful login) or end the session, without importing
+// App.jsx itself. onSessionEnd gets the reason, for the person to read.
 let onTokensRefreshed = () => {};
-let onAuthExpired = () => {};
+let onSessionEnd = () => {};
 
 export function setAuthHandlers(handlers) {
   onTokensRefreshed = handlers.onTokensRefreshed;
-  onAuthExpired = handlers.onAuthExpired;
+  onSessionEnd = handlers.onSessionEnd;
 }
 
-// Single-flight: every 401 that arrives while a refresh is already in
-// flight shares this one promise instead of firing its own /auth/refresh.
-// Two concurrent refreshes would both rotate the same token -- the second
-// to land would see the first's replacement as "already used" and treat it
-// as a leak, killing the whole session. See developer-handover.md §12b.
-let refreshPromise = null;
+// Whose access token it is. The middle part of a JWT is readable JSON.
+export function userIdOf(token) {
+  try {
+    return JSON.parse(atob(token.split('.')[1].replaceAll('-', '+').replaceAll('_', '/'))).userId;
+  } catch {
+    return null;
+  }
+}
 
-function refreshAccessToken() {
-  if (refreshPromise) return refreshPromise;
+function errorOf(res, data) {
+  const err = new Error(data?.error?.message || `Request failed (${res.status})`);
+  err.status = res.status; // so callers can tell 401/403 from a 5xx/network blip
+  err.code = data?.error?.code;
+  return err;
+}
 
-  const refreshToken = getRefreshToken();
-  if (!refreshToken) {
-    onAuthExpired();
-    return Promise.reject(new Error('No refresh token'));
+function endSession(reason) {
+  onSessionEnd(reason);
+  const err = new Error(reason);
+  err.status = 401;
+  return err;
+}
+
+// Asks for new tokens. Only a clear "no" from the server (401) ends the
+// session. After a lost connection, a 429 or a 500 the old refresh token is
+// still good, so the person stays signed in and can try again.
+async function askForNewTokens(oldToken) {
+  // Another tab, or a request just before this one, may have done it already.
+  const newestToken = localStorage.getItem(TOKEN_KEY);
+  if (newestToken && newestToken !== oldToken) {
+    // Never send this request as somebody else, who signed in in another tab.
+    if (userIdOf(newestToken) !== userIdOf(oldToken)) throw new Error('Another person signed in');
+    onTokensRefreshed(newestToken);
+    return newestToken;
   }
 
-  refreshPromise = fetch(`${BASE_URL}/auth/refresh`, {
+  const refreshToken = getRefreshToken();
+  if (!refreshToken) throw endSession(SESSION_ENDED);
+  const res = await fetch(`${BASE_URL}/auth/refresh`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ refreshToken }),
-  })
-    .then(async (res) => {
-      const data = await res.json();
-      if (!res.ok) throw new Error(data?.error?.message || 'Refresh failed');
-      storeRefreshToken(data.refreshToken);
-      onTokensRefreshed(data.accessToken);
-      return data.accessToken;
-    })
-    .catch((err) => {
-      clearRefreshToken();
-      onAuthExpired();
-      throw err;
-    })
-    .finally(() => {
-      refreshPromise = null;
-    });
+  });
+  const data = await res.json();
+  if (res.status === 401) throw endSession(SESSION_ENDED);
+  if (!res.ok) throw errorOf(res, data);
+  onTokensRefreshed(data.accessToken, data.refreshToken);
+  return data.accessToken;
+}
 
+// Only one refresh at a time: two would both send the same refresh token, and
+// the server takes the second one for a stolen token and ends the session. See
+// developer-handover.md §12b. refreshPromise does this inside one tab, the lock
+// of the browser between all tabs.
+let refreshPromise = null;
+
+function refreshAccessToken(oldToken) {
+  if (refreshPromise) return refreshPromise;
+  const ask = () => askForNewTokens(oldToken);
+  refreshPromise = (navigator.locks ? navigator.locks.request('solidify-refresh', ask) : ask()).finally(() => {
+    refreshPromise = null;
+  });
   return refreshPromise;
 }
 
@@ -75,24 +102,24 @@ async function request(path, { token, retry = true, ...options } = {}) {
   if (token) headers.Authorization = `Bearer ${token}`;
 
   const res = await fetch(`${BASE_URL}${path}`, { ...options, headers });
-
-  // A 401 on an authenticated call means the access token expired (or was
-  // otherwise invalidated) -- try one silent refresh-and-retry before
-  // surfacing it. `retry: false` on the retried call stops this from
-  // looping if the fresh token somehow 401s again.
-  if (res.status === 401 && token && retry) {
-    const newToken = await refreshAccessToken();
-    return request(path, { ...options, token: newToken, retry: false });
-  }
-
   const data = res.status === 204 ? null : await res.json();
+  if (res.ok) return data;
 
-  if (!res.ok) {
-    const err = new Error(data?.error?.message || `Request failed (${res.status})`);
-    err.status = res.status; // so callers can tell 401/403 from a 5xx/network blip
+  const err = errorOf(res, data);
+  if (token && err.code === 'ACCOUNT_SUSPENDED') {
+    onSessionEnd('This account is suspended.');
     throw err;
   }
-  return data;
+  // A 401 on an authenticated call means the access token expired (or was
+  // otherwise invalidated) -- try one silent refresh-and-retry before
+  // surfacing it. Not for a wrong current password: the token is fine there.
+  // `retry: false` on the retried call stops this from looping if the fresh
+  // token somehow 401s again.
+  if (res.status === 401 && token && retry && err.code !== 'INVALID_CREDENTIALS') {
+    const newToken = await refreshAccessToken(token);
+    return request(path, { ...options, token: newToken, retry: false });
+  }
+  throw err;
 }
 
 export function register(email, password) {

@@ -24,7 +24,7 @@ export default function HowItWorksPage({ isDemo }) {
           <p>We ask again the same day. Then the note starts over.</p>
         </Sheet>
         <Sheet title="Adaptive dates" className="text-sheet">
-          <p>Or let FSRS, an open method, pick each day from your answers.</p>
+          <p>Or the app picks each day from your answers, with the open method FSRS.</p>
         </Sheet>
       </div>
       <MemoryCurve note={sampleNote} today={today} />

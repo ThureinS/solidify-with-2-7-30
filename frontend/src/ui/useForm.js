@@ -1,5 +1,7 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { problemText } from '../problemText';
+
+const AFTER_SENDING_MS = 500; // a second press in this time is a double click
 
 // What every form does: check the fields, go to the first wrong one, send once,
 // and say what went wrong.
@@ -10,10 +12,11 @@ import { problemText } from '../problemText';
 export default function useForm({ findError, onSend, problemStart = '' }) {
   const [error, setError] = useState(null); // field is null when no field is wrong
   const [isBusy, setIsBusy] = useState(false);
+  const sentAt = useRef(-AFTER_SENDING_MS);
 
   async function onSubmit(event) {
     event.preventDefault();
-    if (isBusy) return;
+    if (isBusy || performance.now() - sentAt.current < AFTER_SENDING_MS) return;
     const fields = event.currentTarget.elements;
     const found = findError();
     setError(found);
@@ -24,6 +27,7 @@ export default function useForm({ findError, onSend, problemStart = '' }) {
     setIsBusy(true);
     try {
       await onSend(fields);
+      sentAt.current = performance.now();
     } catch (err) {
       setError({ field: null, message: problemStart + problemText(err) });
     }

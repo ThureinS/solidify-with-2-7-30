@@ -93,7 +93,9 @@ export default function TodayPage({ title, state, onAction, onRestart }) {
       <div className={`today-heading ${state.before ? 'has-news' : ''}`}>
         {note && <h1 className="today-title">{title}</h1>}
         <div className="message">
-          <span role="status">{message}</span>
+          <span role="status">
+            <span key={state.messageNumber}>{message}</span>
+          </span>
           {state.before && (
             <Button onClick={() => act({ type: 'undo' })}>
               Undo

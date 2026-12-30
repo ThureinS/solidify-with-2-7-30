@@ -182,7 +182,8 @@
 /* Pockets */
 .solidify .pockets {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  /* "Finished" is the longest name, so the last pocket never gets too narrow. */
+  grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(max-content, 1fr);
   gap: 12px;
   width: min(77.5rem, 100%);
   margin-top: var(--gap);
@@ -233,7 +234,7 @@
 }
 @media (min-width: 68.75em) {
   .solidify .pockets {
-    grid-template-columns: 2.1fr 2.7fr 8.2fr 1.2fr;
+    grid-template-columns: 2.1fr 2.7fr 8.2fr minmax(max-content, 1.2fr);
   }
   .solidify .days {
     display: flex;

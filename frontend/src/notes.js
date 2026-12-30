@@ -32,7 +32,8 @@ export function isLongText(text) {
 
 // Finished notes last, the others by their next date.
 function byNextDate(a, b) {
-  if (a.isComplete !== b.isComplete) return a.isComplete ? 1 : -1;
+  const aIsLast = Boolean(a.isComplete); // a note with adaptive dates may not have the field
+  if (aIsLast !== Boolean(b.isComplete)) return aIsLast ? 1 : -1;
   return a.nextReviewDate.localeCompare(b.nextReviewDate);
 }
 

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { expectGoodPage } from './helpers';
+import { expectGoodPage, pressOnCard } from './helpers';
 
 const PAGES = [
   ['/', 'Today'],
@@ -26,18 +26,28 @@ test('a visitor answers all sample notes without an account', async ({ page }) =
   const show = card.getByRole('button', { name: 'Show my note' });
   const remembered = card.getByRole('button', { name: 'Remembered' });
 
-  await show.click();
+  await pressOnCard(show);
   await expectGoodPage(page);
-  await remembered.click();
+  await pressOnCard(remembered);
   await expect(page.getByRole('button', { name: 'Undo' })).toBeVisible();
 
   while (await card.isVisible()) {
     // A note without a question shows its text and the two answers at once.
-    if (await show.isVisible()) await show.click();
-    await remembered.click();
+    if (await show.isVisible()) await pressOnCard(show);
+    await pressOnCard(remembered);
   }
   await expect(page.getByRole('heading', { name: 'Done for today' })).toBeVisible();
   await expectGoodPage(page);
+});
+
+test('a double click turns the card but does not answer it', async ({ page }) => {
+  await page.goto('/');
+  const show = page.getByRole('button', { name: 'Show my note' });
+  await expect(show).toBeVisible();
+  await page.waitForTimeout(450);
+  await show.dblclick();
+  await expect(page.getByRole('button', { name: 'Remembered' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Undo' })).toBeHidden();
 });
 
 test('a sample note opens from the list', async ({ page }) => {

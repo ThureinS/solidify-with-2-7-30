@@ -14,6 +14,14 @@ export async function expectGoodPage(page) {
   expect(tooWide, 'the page scrolls sideways').toBeLessThanOrEqual(0);
 }
 
+// A new card takes no press in its first moment, because of double clicks
+// (FIRST_MOMENT_MS in ReviewCard.jsx).
+export async function pressOnCard(button) {
+  await expect(button).toBeVisible();
+  await button.page().waitForTimeout(450);
+  await button.click();
+}
+
 export async function signIn(page, email, password) {
   await page.goto('/sign-in');
   await page.getByLabel('Email').fill(email);

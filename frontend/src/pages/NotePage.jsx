@@ -102,6 +102,8 @@ export default function NotePage({ state, isDemo, onAction, onEdit }) {
     // flushSync draws the page without the form, so the button exists again.
     flushSync(() => setIsEditing(false));
     editButton.current.focus();
+    // Forget "Write one", or "back" and a refresh would open the form again.
+    if (location.state) navigate(location.pathname, { replace: true });
   }
 
   function answerNow() {

@@ -16,7 +16,9 @@ app, drawn by the real components.
 
 To add something: look in `src/ui` first. A page never writes its own
 `<button>`, text `<input>` or white sheet. When two pages need the same new
-thing, it becomes a part in `src/ui`, with an example on `/design-system`.
+thing, it becomes a part in `src/ui`, with an example on `/design-system`. Two
+things exist only once and stay where they are: a day or month in the calendar,
+and the slider of a chart.
 
 ## Colours
 
@@ -29,7 +31,7 @@ There is one theme. The names are CSS variables on `.solidify`.
 | `--dark` | `#10231b` | text, frames, the main button |
 | `--accent` | `#c41b25` | red: the count of waiting notes, errors, the thumb of a slider |
 | `--pocket` | the accent | the box the cards go into |
-| `--remembered` | `#0e5a41` | Remembered, and the hover of a main button |
+| `--remembered` | `#0e5a41` | hover of Remembered and of every main button |
 | `--ground` | green or white | what a part stands on; a sheet and a card set it to white |
 | `--new` | `#ffd34d` | yellow: the card that just moved, and where it would go |
 | `--tint` | `#cdebdf` | the quiet second button, hover on white |
@@ -73,7 +75,7 @@ size gets the layout of a small window.
 | Checkbox | `<Checkbox>` | on or off |
 | Icon | `<Icon>` | always beside a word; the drawings are in `icons.js` |
 | Page | `<ReadingPage>` | title of the tab, heading, first line |
-| Message | `<Toast>` | what just happened, with Undo; never a pop-up |
+| Message | `<Toast>` | what just happened, with Undo; never a pop-up; `number` is new for every message |
 | Question first | `<ConfirmDialog>` | only when Undo cannot take it back, such as suspending an account |
 | Chart | `.chart` | the result as a sentence, the drawing, a slider to pick a point |
 
@@ -105,5 +107,9 @@ size gets the layout of a small window.
   stand in `.visually-hidden`.
 - Colour never says something alone: a word, a number or a place says it too.
 - With "reduce motion" nothing moves.
+- Text at 200 % works on a phone (the last block of `small-windows.css`), and so
+  does the high contrast of Windows (`forced-colors.css`).
+- A double click never does two things: a new card and a form that was just sent
+  take no press for a moment.
 - `npm run test:e2e` checks every page with axe in two sizes. Before a release
   someone also tries the pages with a screen reader and on a real phone.

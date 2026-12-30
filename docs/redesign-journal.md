@@ -582,3 +582,41 @@ Each entry has these parts, where there is something to say:
 2. The label covers a piece of the frame. Why does its background have two colours, and where does the upper one come from?
 3. What belongs in `src/ui`, and what in `src/components`? Where would you put a part that shows a date?
 4. Why does `useForm` ignore a second press on "Save" instead of disabling the button?
+
+## 2026-12-30: A manual QA before the push
+
+**Question**: All tests were green. Is the site also good for a person who clicks fast, has two tabs open, uses big letters, or loses the connection? Thurein asked for this check before the push.
+
+**Did, in this order**
+1. Three subagents tried the local site in Brave, each with one role: a visitor with mouse and keyboard, a person with an account (and a stopped API), and someone who looks at the page for the first time. They only reported.
+2. Fixed what they found. The heavy ones:
+   - A double click on "Show my note" also pressed "Remembered", so a note was graded that nobody had read. A new card now takes no press for 0.4 seconds.
+   - Every failed renewal of the session signed the person out, also a lost connection. Now only a clear "no" (401) from the server does.
+   - Two tabs renewed the session at the same moment. The server took the second one for a thief and ended both. Now one tab asks and the others use its answer.
+   - `Name@example.com` and `name@example.com` were two accounts.
+   - "Create account" ran out of its frame between 1001 and 1140 px.
+3. The smaller ones: a tab follows when another tab signs out or in; the page says why a session ended; a text in a form survives a lost connection and midnight; the calendar goes back to today when the picked day is empty; the focus returns after a question first; "back" does not open the form again; Burmese letters are not cut; text at 200 % works on a phone; high contrast of Windows.
+4. Texts on the first page: the title is "Remember what you learned", the line below says how. "Review after 2, 7 and 30 days" did not say what the app is for.
+
+**Why**
+- The card compares two times instead of disabling the buttons: nothing flickers, and the focus stays.
+- Between tabs we use a lock of the browser (`navigator.locks`). Not chosen: making the server accept an old refresh token for some seconds, because that weakens the check for a stolen one.
+- Emails are saved in small letters from now on. Old rows stay as they are: signing in looks for the exact email first. So no migration of live data.
+- When loading fails, the page is hidden and not removed. React keeps the state of a component only while it is on the page.
+
+**Checked**: 188 unit tests (5 new, for the session), 25 with a database (2 new, for emails), lint, 34 browser tests (4 new) and scripts in Brave for the fixes. After the tests one CSS rule changed again (the small boxes 2, 7, 30 at 320 px); that was only looked at. Not checked: a real phone, Safari on a Mac, VoiceOver, a real password manager.
+
+**Known, not changed**
+- After "Forgot" the tab says 6 notes and the group "Today" in All notes 5: the forgotten note already has its next date.
+- Deleting a note that was answered today lowers the number in the calendar only after a refresh.
+- "Undo" after "Skip" does not bring back a typed answer.
+
+**Went wrong**
+- "7 days later" in "How it works" was reported as wrong. It is right: the days count from the last answer. A report has to be checked before the fix.
+- A fix for big letters made the boxes 2, 7, 30 too wide at 320 px. Only the second look at all sizes showed it.
+
+**Explain it yourself**
+1. Why did all tests pass while a double click graded a note?
+2. What is the difference between "the server says no" and "the server did not answer", and why must the app treat them differently?
+3. Why does the server end the session when it sees the same refresh token twice?
+4. Why does a text in a form disappear when React removes the page, and not when CSS hides it?

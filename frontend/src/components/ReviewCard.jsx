@@ -6,6 +6,10 @@ import Button from '../ui/Button';
 import Field from '../ui/Field';
 import Icon from '../ui/Icon';
 
+// A new card, or its other side, takes no press in the first moment. Otherwise
+// the second half of a double click would answer a note nobody has read.
+const FIRST_MOMENT_MS = 400;
+
 function lastSeen(note, today) {
   const answered = note.reviews.filter((review) => review.result === 'REVIEWED');
   return answered.length > 0
@@ -30,8 +34,13 @@ export default function ReviewCard({
   onPreview, // tells the page which button is under the pointer or focused
 }) {
   const [draft, setDraft] = useState('');
+  const [shownAt] = useState(() => performance.now());
   const showsBack = isOpen || !note.question;
   const mainText = showsBack ? note.text : note.question;
+
+  function press(onPress) {
+    if (performance.now() - shownAt > FIRST_MOMENT_MS) onPress();
+  }
 
   function preview(action) {
     return {
@@ -79,7 +88,7 @@ export default function ReviewCard({
             className="remembered"
             data-focus="next"
             aria-describedby="card-introduction card-text"
-            onClick={onRemembered}
+            onClick={() => press(onRemembered)}
             {...preview('remembered')}
           >
             Remembered
@@ -89,7 +98,7 @@ export default function ReviewCard({
                 : `Again ${inDays(daysBetween(today, afterRemembered.nextReviewDate))}`}
             </small>
           </Button>
-          <Button className="forgot" onClick={onForgot} {...preview('forgot')}>
+          <Button className="forgot" onClick={() => press(onForgot)} {...preview('forgot')}>
             Forgot
             <small>Again today</small>
           </Button>
@@ -99,7 +108,7 @@ export default function ReviewCard({
           className="card-form"
           onSubmit={(event) => {
             event.preventDefault();
-            onShow(draft.trim());
+            press(() => onShow(draft.trim()));
           }}
         >
           <Field
@@ -120,7 +129,7 @@ export default function ReviewCard({
             >
               Show my note
             </Button>
-            <Button kind="quiet" onClick={onSkip} {...preview('skip')}>
+            <Button kind="quiet" onClick={() => press(onSkip)} {...preview('skip')}>
               {!isSecondTry && <Icon name="tomorrow" />}
               {isSecondTry ? (
                 'Enough for today'

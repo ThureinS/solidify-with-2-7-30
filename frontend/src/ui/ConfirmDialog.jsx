@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import Button from './Button';
 
 // A question before something that "undo" cannot take back completely. The
@@ -7,7 +7,9 @@ export default function ConfirmDialog({ title, text, button, onConfirm, onClose 
   const dialog = useRef(null);
   const cancelButton = useRef(null);
 
-  useEffect(() => {
+  // useLayoutEffect: it closes the dialog while it is still in the page, and
+  // only then the browser gives the focus back to the button that opened it.
+  useLayoutEffect(() => {
     const element = dialog.current;
     element.showModal();
     cancelButton.current.focus(); // so a quick Enter changes nothing

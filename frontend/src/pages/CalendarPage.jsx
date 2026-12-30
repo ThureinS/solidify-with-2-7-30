@@ -238,12 +238,14 @@ export default function CalendarPage({ state, isDemo, view, onView, notesSource 
   const focusPickedDay = useRef(false);
 
   const coming = comingDays(state);
+  // The last note of the picked day may be gone since. Then show today again.
+  const pickedDay = view.day > today && !coming[view.day] ? today : view.day;
   const { found } = useFoundNotes(
-    view.day > today ? { due: view.day, show: 'active', search: '', limit: MOST_NOTES_IN_DETAILS } : null,
+    pickedDay > today ? { due: pickedDay, show: 'active', search: '', limit: MOST_NOTES_IN_DETAILS } : null,
     notesSource,
   );
   const waitingCount = waitingNotes(state).length;
-  const isWaitingToday = view.day === today && waitingCount > 0;
+  const isWaitingToday = pickedDay === today && waitingCount > 0;
 
   const firstMonth = addMonths(monthOf(today), -MONTHS_BACK);
   const lastMonth = addMonths(monthOf(today), MONTHS_AHEAD);
@@ -264,30 +266,30 @@ export default function CalendarPage({ state, isDemo, view, onView, notesSource 
   useEffect(() => {
     if (!focusPickedDay.current) return;
     focusPickedDay.current = false;
-    page.current.querySelector(`[data-date="${view.day}"]`)?.focus({ preventScroll: true });
-  }, [view]);
+    page.current.querySelector(`[data-date="${pickedDay}"]`)?.focus({ preventScroll: true });
+  }, [view, pickedDay]);
 
   return (
-    <ReadingPage title="Calendar" lead={`${plural(total, 'note')} answered since ${monthName(firstMonth)}`}>
+    <ReadingPage title="Calendar" lead={`${isDemo ? 'Sample numbers: ' : ''}${plural(total, 'note')} answered since ${monthName(firstMonth)}`}>
       <div className="calendar" ref={page}>
         <MonthSheet
           month={view.month}
           firstMonth={firstMonth}
           lastMonth={lastMonth}
           facts={facts}
-          pickedDay={view.day}
+          pickedDay={pickedDay}
           onMonth={(month) => onView({ ...view, month })}
           onPick={pickDay}
         />
         <Sheet className="day-details" aria-label="The day you picked">
-          {view.day > today && (
-            <ComingDay date={view.day} today={today} count={coming[view.day] ?? 0} found={found} />
+          {pickedDay > today && (
+            <ComingDay date={pickedDay} today={today} count={coming[pickedDay] ?? 0} found={found} />
           )}
           {isWaitingToday && (
             <WaitingToday waitingCount={waitingCount} answeredCount={answersOn(history, today).answered} />
           )}
-          {view.day <= today && !isWaitingToday && <PastDay date={view.day} today={today} history={history} />}
-          {view.day === today && <ComingUp today={today} coming={coming} onPick={pickDay} />}
+          {pickedDay <= today && !isWaitingToday && <PastDay date={pickedDay} today={today} history={history} />}
+          {pickedDay === today && <ComingUp today={today} coming={coming} onPick={pickDay} />}
         </Sheet>
       </div>
       <Sheet className="year" aria-label="Year">
@@ -304,7 +306,6 @@ export default function CalendarPage({ state, isDemo, view, onView, notesSource 
           />
         ))}
       </Sheet>
-      {isDemo && <p className="note">Past days are sample numbers.</p>}
     </ReadingPage>
   );
 }
