@@ -8,7 +8,7 @@
     "build": "vite build",
     "lint": "oxlint",
     "preview": "vite preview",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test --project=desktop && playwright test --project=phone"
   },
   "dependencies": {
     "@fontsource-variable/parkinsans": "^6.0.0",

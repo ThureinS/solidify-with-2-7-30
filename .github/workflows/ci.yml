@@ -22,8 +22,17 @@ jobs:
       - run: npm run test:db
 
   # The built front end with the real API, in Chromium and in WebKit (Safari).
+  # One job per size: together they pass the sign-in limit of the API.
   site:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - size: desktop
+            browser: chromium
+          - size: phone
+            browser: webkit
     services:
       postgres:
         image: postgres:16
@@ -41,14 +50,14 @@ jobs:
         working-directory: frontend
       - run: npm run lint
         working-directory: frontend
-      - run: npx playwright install --with-deps chromium webkit
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
         working-directory: frontend
       # Builds the front end first.
-      - run: npm run test:e2e
+      - run: npx playwright test --project=${{ matrix.size }}
         working-directory: frontend
       # Pictures and steps of a failed test: npx playwright show-trace trace.zip
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
-          name: browser-tests
+          name: browser-tests-${{ matrix.size }}
           path: frontend/test-results

@@ -10,7 +10,10 @@ if (!['localhost', '127.0.0.1'].includes(new URL(databaseUrl).hostname)) {
 }
 
 // The API allows 100 requests a minute and 10 sign-ins in 15 minutes from one
-// address. One run of all tests stays below both (about 75 and 6).
+// address. One size stays below both (6 sign-ins, password changes and
+// sign-outs), two sizes together do not. So every size gets its own run, with
+// an API that starts to count at zero: see test:e2e in package.json and the
+// matrix in .github/workflows/ci.yml.
 
 // Not the ports of the dev servers, so both can run at the same time.
 // E2E_API_PORT: another port, when a different project already uses 3100.

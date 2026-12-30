@@ -667,3 +667,23 @@ Each entry has these parts, where there is something to say:
 2. An account was made at 03:00 in Bangkok. Which day does `createdAt.slice(0, 10)` give, and why?
 3. Why must the search for users escape `%` and `_`?
 4. What happens when someone presses "Show more users" and types in the search before the answer comes?
+
+## 2026-12-30: The five fixes are live, and CI turned red
+
+**Did, in this order**
+1. Thurein said yes. Pushed `redesign` and `main` (`0a1f79e`). Vercel built both projects. The 28 tests for a visitor passed on the live site, and the new share picture is there.
+2. CI failed on both branches: two phone tests of the signed-in pages. The page said "Too many attempts, please try again later."
+3. Repeated it on the local site and counted in the log of the API: 12 requests against a limit of 10 in 15 minutes (sign in, sign up, sign out, change password). The new check of a wrong password had added one per size. The app itself was right.
+4. Now each size has its own run with a new API, so each counts 6. In CI the two sizes are two jobs side by side.
+
+**Why** not a higher limit for tests: then the tests would use another app than the visitors. Two runs keep the real limit, and every check stays.
+
+**Checked**: both sizes locally, 17 and 17 tests, and lint. CI itself only runs after the next push.
+
+**Went wrong**
+- `main` was pushed right after `redesign`, before CI was green. The rule is: first green on `redesign`, then `main`. This time the app was not broken, but nobody knew that yet.
+- In the QA before, phone tests had failed in one run, and "the computer was busy" was the answer. The limit was probably part of it. Read the page of a failed test before blaming the computer.
+
+**Explain it yourself**
+1. Why did only the phone tests fail, when both sizes do the same steps?
+2. Why does a new start of the API set the count back to zero, and what does that mean for the limit on a server with many instances?
