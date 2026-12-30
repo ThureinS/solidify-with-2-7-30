@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { addDays, daysBetween, formatDate, formatDateOrToday } from '../dates';
 import { recallAfter } from '../review/fsrs';
+import Sheet from '../ui/Sheet';
 
 const LOWEST = 0.5; // the bottom of the drawing is 50 %, the top is 100 %
 const POINTS = 60;
@@ -27,8 +28,7 @@ export default function MemoryCurve({ note, today }) {
   const sentence = `${formatDateOrToday(addDays(lastReviewDate, day), today)}: ${percent(recall)}`;
 
   return (
-    <section className="sheet chart">
-      <h2>Chance that you remember it</h2>
+    <Sheet title="Chance that you remember it" className="chart">
       <p>
         <b className="chart-value">{sentence}</b>
       </p>
@@ -59,6 +59,6 @@ export default function MemoryCurve({ note, today }) {
         <small>Last answer</small>
         <small>{formatDate(addDays(lastReviewDate, lastDay))}</small>
       </p>
-    </section>
+    </Sheet>
   );
 }

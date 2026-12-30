@@ -16,7 +16,7 @@ on this device until you press **Sign out** under **Account**.
 Press **Add a note** and fill in two fields:
 
 - **What did you learn?** One thing, in your own words.
-- **Which question does it answer?** Solidify asks you this later.
+- **The question it answers.** Solidify asks you this later.
 
 Below the card you see the three days on which it will ask, if you remember
 the note each time.

@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { getItem } from '../api';
-import LoadProblem from '../components/LoadProblem';
-import ReadingPage from '../components/ReadingPage';
+import LoadProblem from '../ui/LoadProblem';
+import ReadingPage from '../ui/ReadingPage';
 import NotePage from '../pages/NotePage';
 import { toNote } from './loadNotes';
 
@@ -43,7 +43,7 @@ export default function OwnNotePage({ token, loadCount, state, dispatch, onActio
 
   if (mustLoad) {
     return (
-      <ReadingPage title="Note">
+      <ReadingPage title="Note" hasHeading={false}>
         {error ? (
           <LoadProblem
             error={error}

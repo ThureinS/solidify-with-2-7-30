@@ -2,6 +2,9 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { daysAgo, daysBetween, inDays } from '../dates';
 import { isLongText } from '../notes';
+import Button from '../ui/Button';
+import Field from '../ui/Field';
+import Icon from '../ui/Icon';
 
 function lastSeen(note, today) {
   const answered = note.reviews.filter((review) => review.result === 'REVIEWED');
@@ -71,9 +74,9 @@ export default function ReviewCard({
 
       {showsBack ? (
         <div className="card-actions answers">
-          <button
-            type="button"
-            className="button main remembered"
+          <Button
+            kind="main"
+            className="remembered"
             data-focus="next"
             aria-describedby="card-introduction card-text"
             onClick={onRemembered}
@@ -85,11 +88,11 @@ export default function ReviewCard({
                 ? 'Last review'
                 : `Again ${inDays(daysBetween(today, afterRemembered.nextReviewDate))}`}
             </small>
-          </button>
-          <button type="button" className="button forgot" onClick={onForgot} {...preview('forgot')}>
+          </Button>
+          <Button className="forgot" onClick={onForgot} {...preview('forgot')}>
             Forgot
             <small>Again today</small>
-          </button>
+          </Button>
         </div>
       ) : (
         <form
@@ -99,31 +102,26 @@ export default function ReviewCard({
             onShow(draft.trim());
           }}
         >
-          <input
-            aria-label="Your answer"
+          <Field
+            label="Your answer (optional)"
             aria-describedby="card-text"
-            placeholder="Your answer (optional)"
             autoComplete="off"
             maxLength={300}
             data-focus="answer"
             value={draft}
-            onChange={(event) => setDraft(event.target.value)}
+            onText={setDraft}
           />
           <div className="card-actions">
-            <button
+            <Button
               type="submit"
-              className="button main"
+              kind="main"
               data-focus="next"
               aria-describedby="card-introduction card-text"
             >
               Show my note
-            </button>
-            <button type="button" className="button quiet" onClick={onSkip} {...preview('skip')}>
-              {!isSecondTry && (
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M4 6h16v14H4zM4 10.5h16M8.5 3v4M15.5 3v4M9 15.3h6M12.8 13l2.3 2.3-2.3 2.3" />
-                </svg>
-              )}
+            </Button>
+            <Button kind="quiet" onClick={onSkip} {...preview('skip')}>
+              {!isSecondTry && <Icon name="tomorrow" />}
               {isSecondTry ? (
                 'Enough for today'
               ) : (
@@ -131,7 +129,7 @@ export default function ReviewCard({
                   Skip <span className="skip-until">until tomorrow</span>
                 </span>
               )}
-            </button>
+            </Button>
           </div>
         </form>
       )}

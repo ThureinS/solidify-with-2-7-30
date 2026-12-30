@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom';
-import LoadProblem from './components/LoadProblem';
-import ReadingPage from './components/ReadingPage';
+import LoadProblem from './ui/LoadProblem';
+import ReadingPage from './ui/ReadingPage';
 import SolidifyShell from './components/SolidifyShell';
-import Toast from './components/Toast';
+import Toast from './ui/Toast';
 import usePageChange from './components/usePageChange';
 import { formatLongDate, todayLocal } from './dates';
 import AccountPage from './pages/AccountPage';
@@ -11,6 +11,7 @@ import AddNotePage from './pages/AddNotePage';
 import AllNotesPage from './pages/AllNotesPage';
 import CalendarPage from './pages/CalendarPage';
 import { FIRST_LIST_VIEW, firstCalendarView } from './pages/firstViews';
+import DesignSystemPage from './pages/DesignSystemPage';
 import HowItWorksPage from './pages/HowItWorksPage';
 import StatisticsPage from './pages/StatisticsPage';
 import TodayPage from './pages/TodayPage';
@@ -37,7 +38,7 @@ export default function SignedInApp({ token, user, onNewTokens, onSignOut }) {
   if (!state || own.loadError) {
     return (
       <SolidifyShell waitingCount={0}>
-        <ReadingPage title="Today">
+        <ReadingPage title="Today" hasHeading={false}>
           {own.loadError ? (
             <LoadProblem error={own.loadError} onTryAgain={own.load} />
           ) : (
@@ -95,6 +96,7 @@ export default function SignedInApp({ token, user, onNewTokens, onSignOut }) {
           }
         />
         <Route path="how-it-works" element={<HowItWorksPage />} />
+        <Route path="design-system" element={<DesignSystemPage />} />
         <Route
           path="account"
           element={<AccountPage token={token} user={user} onNewTokens={onNewTokens} onSignOut={onSignOut} />}

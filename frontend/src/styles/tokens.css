@@ -1,0 +1,44 @@
+/* The look of every page. Every rule starts at .solidify, the frame of the app. */
+
+/* Colours: one green ground, white cards, red pockets. */
+.solidify {
+  --background: #a9ddc8; /* the ground of every page */
+  --ground: var(--background); /* what a part stands on; white inside a sheet */
+  --dark: #10231b; /* text, frames, main button */
+  --accent: #c41b25; /* red: counts, errors */
+  --pocket: var(--accent);
+  --day: #a5121b; /* a dark place on the red pocket */
+  --new: #ffd34d; /* yellow: the card that just moved */
+  --remembered: #0e5a41;
+  --tint: #cdebdf; /* quiet button, hover on white */
+  --hover: var(--tint);
+  --tab-track: #8accb1;
+  --under-1: #8fcfb6; /* the cards under the open one */
+  --under-2: #e6f7f0;
+  --line: #0000001f;
+  --quiet: #43574e;
+  --empty-day: #f0f8f4;
+  --level-1: #c9ebdd; /* how much you did on a day */
+  --level-2: #84d0b1;
+  --level-3: #3aa67c;
+  --level-4: #0e5a41;
+
+  --radius-s: 14px; /* what you press or fill in */
+  --radius-m: 20px; /* a sheet on a phone, a sheet in a pocket */
+  --radius-l: 26px; /* card, sheet */
+  --radius-round: 99px;
+  --control-height: 48px;
+}
+/* Text sizes. Every font-size in this folder is one of these. They are in rem,
+   so they follow the text size a person sets in the browser. The three
+   small ones stay the same in every window; the others grow with it, from the
+   first to the last value in clamp(). */
+.solidify {
+  --text-xs: 0.8125rem; /* 13px: labels in tight places */
+  --text-s: 0.9375rem; /* 15px: second line, hint */
+  --text-m: 1.0625rem; /* 17px: text and buttons */
+  --text-l: clamp(1.125rem, 1.05rem + 0.35vw, 1.3125rem); /* 18 to 21px: section title, message */
+  --text-xl: clamp(1.3125rem, 1.1rem + 0.9vw, 1.6875rem); /* 21 to 27px: question, month */
+  --text-2xl: clamp(1.5rem, 1.15rem + 1.4vw, 2.375rem); /* 24 to 38px: page title */
+  --text-number: 4rem; /* 64px: the one big number in the calendar */
+}

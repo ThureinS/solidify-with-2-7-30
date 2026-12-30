@@ -8,6 +8,13 @@ export const FIRST_GAP = 2;
 export const SECOND_GAP = 7;
 export const LAST_GAP = 30;
 
+// The three days a new note is asked, if it is remembered each time.
+export function askDates(today) {
+  const first = addDays(today, FIRST_GAP);
+  const second = addDays(first, SECOND_GAP);
+  return [first, second, addDays(second, LAST_GAP)];
+}
+
 // Returns only the fields that change after an answer.
 export function afterReview(note, today, remembered) {
   return note.mode === 'ADAPTIVE' ? afterAdaptive(note, today, remembered) : afterFixed(note, today, remembered);

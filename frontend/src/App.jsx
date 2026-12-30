@@ -7,8 +7,9 @@ import {
   clearRefreshToken,
   setAuthHandlers,
 } from './api';
-import LoadProblem from './components/LoadProblem';
-import ReadingPage from './components/ReadingPage';
+import LoadProblem from './ui/LoadProblem';
+import Button from './ui/Button';
+import ReadingPage from './ui/ReadingPage';
 import SolidifyShell from './components/SolidifyShell';
 import DemoApp from './DemoApp';
 import SignedInApp from './SignedInApp';
@@ -82,14 +83,12 @@ function App() {
   if (!user) {
     return (
       <SolidifyShell waitingCount={0}>
-        <ReadingPage title="Today">
+        <ReadingPage title="Today" hasHeading={false}>
           {meError ? (
             <>
               <LoadProblem error={meError} onTryAgain={() => setAttempt((count) => count + 1)} />
               <div>
-                <button type="button" className="button" onClick={handleLogout}>
-                  Sign out
-                </button>
+                <Button onClick={handleLogout}>Sign out</Button>
               </div>
             </>
           ) : (

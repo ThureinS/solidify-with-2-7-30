@@ -1,0 +1,101 @@
+/* Top bar */
+.solidify .top-bar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 8px 28px;
+  padding: 16px max(20px, 3.4vw);
+}
+.solidify .logo {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  color: inherit;
+  font-size: var(--text-xl);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  text-decoration: none;
+}
+.solidify .logo svg {
+  flex: none;
+  width: 2.125rem;
+  height: 2.125rem;
+}
+.solidify .logo rect:first-child {
+  fill: var(--accent);
+}
+.solidify .logo rect:last-child {
+  fill: #fff;
+  stroke: var(--dark);
+  stroke-width: 2.4;
+}
+.solidify .tabs {
+  display: flex;
+  gap: 2px;
+  padding: 5px;
+  border-radius: var(--radius-round);
+  background: var(--tab-track);
+}
+.solidify .tabs a {
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  min-height: 44px;
+  padding: 0 19px;
+  border-radius: var(--radius-round);
+  color: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.solidify .tabs a:not([aria-current]):hover {
+  background: #ffffff40;
+}
+.solidify .tabs a[aria-current] {
+  background: #fff;
+  color: var(--dark);
+}
+.solidify .tabs .icon,
+.solidify .phone-only,
+.solidify .short-name,
+.solidify .narrow-only {
+  display: none;
+}
+.solidify .count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.5rem;
+  height: 1.5rem;
+  padding: 0 6px;
+  border-radius: var(--radius-round);
+  background: var(--accent);
+  color: #fff;
+  font-size: var(--text-xs);
+  line-height: 1;
+}
+.solidify .top-account {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+.solidify .top-sign-in {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: var(--radius-round);
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.solidify .top-sign-in:hover {
+  background: #ffffff40;
+}
+.solidify .join {
+  min-height: 44px;
+  padding-inline: 20px;
+  border-radius: var(--radius-round);
+  white-space: nowrap;
+}

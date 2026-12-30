@@ -1,6 +1,5 @@
 import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import ReadingPage from '../components/ReadingPage';
 import useFoundNotes from '../components/useFoundNotes';
 import {
   addDays,
@@ -16,6 +15,9 @@ import {
   plural,
 } from '../dates';
 import { answersOn, comingDays, waitingNotes } from '../review/reviewReducer';
+import Button from '../ui/Button';
+import ReadingPage from '../ui/ReadingPage';
+import Sheet from '../ui/Sheet';
 import { MONTHS_AHEAD, MONTHS_BACK } from './firstViews';
 
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -70,30 +72,26 @@ function MonthSheet({ month, firstMonth, lastMonth, facts, pickedDay, onMonth, o
   const isFirst = month <= firstMonth;
   const isLast = month >= lastMonth;
   return (
-    <section className="sheet" aria-label="Month">
+    <Sheet aria-label="Month">
       <div className="month-top">
         <h2 aria-live="polite">
           {monthName(month)} {month.slice(0, 4)}
         </h2>
         {/* aria-disabled, not disabled: the button keeps the focus at the last month. */}
-        <button
-          type="button"
-          className="button"
+        <Button
           aria-label="Month before"
           aria-disabled={isFirst}
           onClick={() => !isFirst && onMonth(addMonths(month, -1))}
         >
           ‹
-        </button>
-        <button
-          type="button"
-          className="button"
+        </Button>
+        <Button
           aria-label="Month after"
           aria-disabled={isLast}
           onClick={() => !isLast && onMonth(addMonths(month, 1))}
         >
           ›
-        </button>
+        </Button>
       </div>
       <div className="month-days">
         {WEEKDAYS.map((name) => (
@@ -123,7 +121,24 @@ function MonthSheet({ month, firstMonth, lastMonth, facts, pickedDay, onMonth, o
           Notes that day
         </span>
       </p>
-    </section>
+    </Sheet>
+  );
+}
+
+// Today, while notes wait: the number says what is left, not "0 answered".
+function WaitingToday({ waitingCount, answeredCount }) {
+  return (
+    <>
+      <h2>Today</h2>
+      <div className="big-number">{waitingCount}</div>
+      <p>
+        {waitingCount === 1 ? 'note' : 'notes'} to answer.
+        {answeredCount > 0 && ` ${answeredCount} answered so far.`}
+      </p>
+      <Button kind="main" to="/">
+        Answer now
+      </Button>
+    </>
   );
 }
 
@@ -228,6 +243,7 @@ export default function CalendarPage({ state, isDemo, view, onView, notesSource 
     notesSource,
   );
   const waitingCount = waitingNotes(state).length;
+  const isWaitingToday = view.day === today && waitingCount > 0;
 
   const firstMonth = addMonths(monthOf(today), -MONTHS_BACK);
   const lastMonth = addMonths(monthOf(today), MONTHS_AHEAD);
@@ -252,11 +268,7 @@ export default function CalendarPage({ state, isDemo, view, onView, notesSource 
   }, [view]);
 
   return (
-    <ReadingPage title="Calendar">
-      <h1>Calendar</h1>
-      <p className="lead">
-        {plural(total, 'note')} answered since {monthName(firstMonth)}
-      </p>
+    <ReadingPage title="Calendar" lead={`${plural(total, 'note')} answered since ${monthName(firstMonth)}`}>
       <div className="calendar" ref={page}>
         <MonthSheet
           month={view.month}
@@ -267,27 +279,18 @@ export default function CalendarPage({ state, isDemo, view, onView, notesSource 
           onMonth={(month) => onView({ ...view, month })}
           onPick={pickDay}
         />
-        <section className="sheet day-details" aria-label="The day you picked">
-          {view.day > today ? (
+        <Sheet className="day-details" aria-label="The day you picked">
+          {view.day > today && (
             <ComingDay date={view.day} today={today} count={coming[view.day] ?? 0} found={found} />
-          ) : (
-            <PastDay date={view.day} today={today} history={history} />
           )}
-          {view.day === today && (
-            <>
-              {waitingCount > 0 ? (
-                <Link to="/" className="button main">
-                  Answer {plural(waitingCount, 'note')}
-                </Link>
-              ) : (
-                <p>Done for today.</p>
-              )}
-              <ComingUp today={today} coming={coming} onPick={pickDay} />
-            </>
+          {isWaitingToday && (
+            <WaitingToday waitingCount={waitingCount} answeredCount={answersOn(history, today).answered} />
           )}
-        </section>
+          {view.day <= today && !isWaitingToday && <PastDay date={view.day} today={today} history={history} />}
+          {view.day === today && <ComingUp today={today} coming={coming} onPick={pickDay} />}
+        </Sheet>
       </div>
-      <section className="sheet year" aria-label="Year">
+      <Sheet className="year" aria-label="Year">
         {months.map((month) => (
           <SmallMonth
             key={month}
@@ -300,7 +303,7 @@ export default function CalendarPage({ state, isDemo, view, onView, notesSource 
             }}
           />
         ))}
-      </section>
+      </Sheet>
       {isDemo && <p className="note">Past days are sample numbers.</p>}
     </ReadingPage>
   );

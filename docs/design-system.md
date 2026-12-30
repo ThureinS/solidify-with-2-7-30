@@ -1,8 +1,22 @@
 # Design system
 
 The look of Solidify: question cards that come out of a box, on one green
-ground. All of it is in `frontend/src/styles/solidify.css`, in the order of
-the numbers at the top of each part. No CSS library.
+ground. No CSS library. **See every part on one page: `/design-system`** in the
+app, drawn by the real components.
+
+## Where things are
+
+| Place | What |
+|---|---|
+| `frontend/src/ui/` | shared parts that know nothing about notes |
+| `frontend/src/components/` | parts of Solidify: review card, pockets, charts |
+| `frontend/src/styles/tokens.css` | colours, text sizes, corners |
+| `frontend/src/styles/parts.css` | the look of `src/ui` |
+| `frontend/src/styles/index.css` | the order of all CSS files; a later file wins |
+
+To add something: look in `src/ui` first. A page never writes its own
+`<button>`, text `<input>` or white sheet. When two pages need the same new
+thing, it becomes a part in `src/ui`, with an example on `/design-system`.
 
 ## Colours
 
@@ -14,7 +28,9 @@ There is one theme. The names are CSS variables on `.solidify`.
 | white | `#fff` | cards and sheets: what you read or fill in |
 | `--dark` | `#10231b` | text, frames, the main button |
 | `--accent` | `#c41b25` | red: the count of waiting notes, errors, the thumb of a slider |
-| `--pocket` | `#c41b25` | the box the cards go into |
+| `--pocket` | the accent | the box the cards go into |
+| `--remembered` | `#0e5a41` | Remembered, and the hover of a main button |
+| `--ground` | green or white | what a part stands on; a sheet and a card set it to white |
 | `--new` | `#ffd34d` | yellow: the card that just moved, and where it would go |
 | `--tint` | `#cdebdf` | the quiet second button, hover on white |
 | `--level-1` to `--level-4` | light to dark green | how much you did on a day |
@@ -46,12 +62,19 @@ size gets the layout of a small window.
 |---|---|---|
 | Card | `.card` | one question at a time; the edges of the next cards show behind it |
 | Pockets | `.pockets` | where a card goes: 2 days, 7 days, 30 days, finished |
-| Sheet | `.sheet` | a white area for everything that is not a card |
-| Main button | `.button.main` | dark; one per group |
-| Button | `.button` | a frame, no fill |
-| Quiet button | `.button.quiet` | the second choice next to a main button |
-| Message | `Toast` | what just happened, with Undo; never a pop-up |
-| Question first | `ConfirmDialog` | only when Undo cannot take it back, such as suspending an account |
+| Sheet | `<Sheet>` | a white area for everything that is not a card |
+| Main button | `<Button kind="main">` | dark; one per group |
+| Button | `<Button>` | a frame, no fill; `to` makes it a link |
+| Quiet button | `<Button kind="quiet">` | the second choice next to a main button |
+| Text field | `<Field>` | the label is inside while empty, on the frame with the focus or a text |
+| Form | `useForm` | checks the fields, goes to the first wrong one, sends once |
+| Problem | `<Problem>` | what is wrong with the whole form; one field says it with `error` |
+| Choice bar | `<ChoiceBar>` | a few choices, exactly one is picked |
+| Checkbox | `<Checkbox>` | on or off |
+| Icon | `<Icon>` | always beside a word; the drawings are in `icons.js` |
+| Page | `<ReadingPage>` | title of the tab, heading, first line |
+| Message | `<Toast>` | what just happened, with Undo; never a pop-up |
+| Question first | `<ConfirmDialog>` | only when Undo cannot take it back, such as suspending an account |
 | Chart | `.chart` | the result as a sentence, the drawing, a slider to pick a point |
 
 ## Rules
@@ -64,6 +87,14 @@ size gets the layout of a small window.
 - **Short texts.** A button says what it does: Remembered, Forgot, Skip until
   tomorrow.
 - **A line under a word** marks a link inside a sentence, nothing else.
+
+## Text fields
+
+- The label is a real `<label>` and is always there. A placeholder alone would
+  disappear with the first letter.
+- An example is a placeholder too, but it shows only after the label has moved
+  up. So never put something important in it; use `hint`.
+- A label is short: it has to fit on one line of a small phone.
 
 ## Accessibility
 

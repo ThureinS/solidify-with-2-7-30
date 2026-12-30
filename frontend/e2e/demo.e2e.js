@@ -7,6 +7,7 @@ const PAGES = [
   ['/notes/new', 'Add a note'],
   ['/calendar', 'Calendar'],
   ['/how-it-works', 'How it works'],
+  ['/design-system', 'Design system'],
   ['/create-account', 'Create an account'],
   ['/sign-in', 'Sign in'],
 ];
@@ -43,5 +44,33 @@ test('a sample note opens from the list', async ({ page }) => {
   await page.goto('/notes');
   await page.getByRole('main').getByRole('list').getByRole('link').first().click();
   await expect(page.getByRole('button', { name: 'Start over' })).toBeVisible();
+  await expectGoodPage(page);
+});
+
+test('the label of a field moves onto the frame and back', async ({ page }) => {
+  await page.goto('/notes/new');
+  const field = page.getByLabel('What did you learn?');
+  const label = page.getByText('What did you learn?');
+  const distance = async () => (await label.boundingBox()).y - (await field.boundingBox()).y;
+
+  await expect.poll(distance, 'empty: inside the field').toBeGreaterThan(5);
+  await field.focus();
+  await expect.poll(distance, 'focus: on the frame').toBeLessThan(0);
+  await field.fill('Water boils at 100 degrees.');
+  await page.getByLabel('The question it answers').focus();
+  await expect.poll(distance, 'a text: still on the frame').toBeLessThan(0);
+  await field.fill('');
+  await field.blur();
+  await expect.poll(distance, 'empty again: inside').toBeGreaterThan(5);
+});
+
+test('a wrong field says what is wrong and gets the focus', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('link', { name: 'Sign in' }).click();
+  const email = page.getByLabel('Email');
+  await email.fill('no address');
+  await page.getByRole('main').getByRole('button', { name: 'Sign in' }).click();
+  await expect(email).toBeFocused();
+  await expect(email).toHaveAccessibleDescription(/^Enter an email address/);
   await expectGoodPage(page);
 });

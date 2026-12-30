@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { addDays, formatDate } from '../dates';
+import Sheet from '../ui/Sheet';
 
 const WEEKS_SHOWN = 26;
 
@@ -22,8 +23,7 @@ export default function WeeklyAnswers({ weekly, today }) {
   const activeWeeks = weekly.filter((week) => week.reviewed + week.skipped > 0).reverse();
 
   return (
-    <section className="sheet chart">
-      <h2>Answers per week</h2>
+    <Sheet title="Answers per week" className="chart">
       <p>
         <b className="chart-value">{sentence}</b>
       </p>
@@ -87,6 +87,6 @@ export default function WeeklyAnswers({ weekly, today }) {
           </tbody>
         </table>
       </details>
-    </section>
+    </Sheet>
   );
 }

@@ -540,3 +540,45 @@ Each entry has these parts, where there is something to say:
 **Explain it yourself**
 1. Which of these actions would have failed if the code had gone live before the migration?
 2. Why keep the copy for a week, when every check has passed?
+
+## 2026-12-30: The last push of the launch (`2b234b3`)
+
+**Question**: are the new icon and the journal of the launch online?
+
+**Did**: pushed `redesign`, then the same commit to `main`, after a yes from Thurein.
+
+**Checked**: CI passes on `main`, and the live tab shows the logo.
+
+**Went wrong**: the push itself had no entry in this journal. A push comes after its commit, so its entry can only be in the next one. This is it.
+
+## 2026-12-30: Shared parts, and labels that move onto the frame
+
+**Question**: Thurein wanted a last walk through the site before the video for the portfolio. Then: the next change should not be as hard as this redesign was. And a text field should show its label inside while it is empty, and on the frame when it has the focus or a text.
+
+**Did, in this order**
+1. Walked through the live demo with a script, on a desktop and a phone size: every page, answer, add, search, edit, delete, undo. No bug. Four weak places, see step 5.
+2. Looked for what the pages repeat. Three forms had the same 30 lines for checking and sending. Every page wrote its own `<button className="button main">`. Five icons were copied into the pages.
+3. Made one part for each in `src/ui`: `Button`, `Field`, `Sheet`, `Icon`, `ChoiceBar`, `Checkbox`, `Problem`, `ReadingPage`, and `useForm` for what every form does. The pages now say what they want, not how it looks.
+4. Split the one CSS file of 1777 lines into eight. Several colours had two names, left from the time with two colour themes; now each has one.
+5. The four weak places: "How it works" shows the path of a note with real dates and a curve to try; a shared link has a picture and a text; "Sign in" stands in the top bar; the calendar says "6 notes to answer" and not "0 notes answered".
+6. Made the page `/design-system`, which shows every part.
+
+**Why**
+- The label moves with CSS only. `:placeholder-shown` tells the CSS that a field is empty, so React does not need to know.
+- `useForm` holds the behaviour and `Field` the look. A form can use one without the other.
+- The order of the CSS files is the order of the old file. With rules of equal weight the later one wins, so another order could change a page without a warning.
+- The page `/design-system` uses the real parts. A drawing or a list would be out of date after the next change.
+- Not chosen: a library of parts (it brings its own look and much more than eight parts), and Storybook (a second app to keep alive for one page of parts).
+- Not chosen: parts for things that exist once, such as a day in the calendar.
+
+**Checked**: 183 unit tests, lint, and 30 browser tests in two sizes with axe. Two of them are new: the label moves up and back, and a wrong field gets the focus and its message. Pictures at 320, 390, 768 and 1440 pixels. With an account on a local database: add, search, edit, change the password, download. Not checked: a real phone, Safari on a Mac, VoiceOver, and how a chat shows the shared link (it needs the live address).
+
+**Went wrong**
+- The check of the new password failed at first. The app was right: two test runs together made more sign-in requests than the API allows, and it answered 429.
+- The label "Which question does it answer?" is too long for the line on a small phone. It is now "The question it answers".
+
+**Explain it yourself**
+1. How does the CSS know that a field is empty, and why does every field need a placeholder, even if it is only a space?
+2. The label covers a piece of the frame. Why does its background have two colours, and where does the upper one come from?
+3. What belongs in `src/ui`, and what in `src/components`? Where would you put a part that shows a date?
+4. Why does `useForm` ignore a second press on "Save" instead of disabling the button?

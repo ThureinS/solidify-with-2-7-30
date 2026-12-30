@@ -15,7 +15,7 @@ test('a new account: add a note, answer it, undo, delete, sign out', async ({ pa
 
   await page.getByRole('link', { name: 'Add a note' }).click();
   await page.getByLabel('What did you learn?').fill('Water boils at 100 degrees at sea level.');
-  await page.getByLabel('Which question does it answer?').fill('When does water boil?');
+  await page.getByLabel('The question it answers').fill('When does water boil?');
   await page.getByRole('main').getByRole('button', { name: 'Add' }).first().click();
   await expect(page.getByText(/^Added for/)).toBeVisible();
   await expectGoodPage(page);
@@ -46,7 +46,7 @@ test('a new account: add a note, answer it, undo, delete, sign out', async ({ pa
 
   await page.getByRole('link', { name: 'Account', exact: true }).click();
   await page.getByRole('button', { name: 'Sign out' }).click();
-  await expect(page.getByRole('link', { name: 'Create account' })).toBeVisible();
+  await expect(page.getByRole('link', { name: /Create account|Sign up/ })).toBeVisible();
 });
 
 test('every page of an account with a history', async ({ page }) => {

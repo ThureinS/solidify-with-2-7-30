@@ -1,37 +1,21 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
 import { changePassword, exportData } from '../api';
-import ReadingPage from '../components/ReadingPage';
 import { formatDate, todayLocal } from '../dates';
 import { PASSWORD_RULE, isGoodPassword } from '../password';
 import { problemText } from '../problemText';
-
-function PasswordField({ id, label, autoComplete, value, onChange, error }) {
-  const isWrong = error?.field === id;
-  return (
-    <div className="field">
-      <label htmlFor={id}>{label}</label>
-      <input
-        id={id}
-        name={id}
-        type="password"
-        autoComplete={autoComplete}
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-        aria-invalid={isWrong || undefined}
-        aria-describedby={isWrong ? 'password-error' : undefined}
-      />
-    </div>
-  );
-}
+import Button from '../ui/Button';
+import Checkbox from '../ui/Checkbox';
+import Field from '../ui/Field';
+import Problem from '../ui/Problem';
+import ReadingPage from '../ui/ReadingPage';
+import Sheet from '../ui/Sheet';
+import useForm from '../ui/useForm';
 
 function ChangePassword({ token, email, onNewTokens }) {
   const [current, setCurrent] = useState('');
   const [next, setNext] = useState('');
   const [again, setAgain] = useState('');
-  const [error, setError] = useState(null);
-  const [message, setMessage] = useState('');
-  const [isBusy, setIsBusy] = useState(false);
+  const [isChanged, setIsChanged] = useState(false);
 
   function findError() {
     if (!current) return { field: 'current', message: 'Enter your current password.' };
@@ -40,71 +24,56 @@ function ChangePassword({ token, email, onNewTokens }) {
     return null;
   }
 
-  async function handleSubmit(event) {
-    event.preventDefault();
-    if (isBusy) return;
-    const fields = event.target.elements;
-    const found = findError();
-    setError(found);
-    setMessage('');
-    if (found) {
-      fields[found.field].focus();
-      return;
-    }
-    setIsBusy(true);
-    try {
-      const { accessToken, refreshToken } = await changePassword(token, current, next);
-      // The old tokens stopped working, on this device too.
-      onNewTokens(accessToken, refreshToken);
-      setCurrent('');
-      setNext('');
-      setAgain('');
-      setMessage('Password changed. Your other devices are signed out.');
-    } catch (err) {
-      setError({ field: null, message: problemText(err) });
-    }
-    setIsBusy(false);
+  async function send() {
+    const { accessToken, refreshToken } = await changePassword(token, current, next);
+    // The old tokens stopped working, on this device too.
+    onNewTokens(accessToken, refreshToken);
+    setCurrent('');
+    setNext('');
+    setAgain('');
+    setIsChanged(true);
   }
 
+  const form = useForm({ findError, onSend: send });
+  const showsMessage = isChanged && !form.isBusy && !form.hasError;
+
   return (
-    <form className="sheet account-part" onSubmit={handleSubmit} noValidate>
-      <h2>Password</h2>
+    <Sheet as="form" title="Password" className="form account-part" {...form.formProps}>
       {/* So a password manager knows which account this password is for. */}
       <input type="email" name="username" autoComplete="username" value={email} readOnly hidden />
-      <PasswordField
-        id="current"
+      <Field
+        name="current"
         label="Current password"
+        type="password"
         autoComplete="current-password"
         value={current}
-        onChange={setCurrent}
-        error={error}
+        onText={setCurrent}
+        error={form.errorOf('current')}
       />
-      <PasswordField
-        id="next"
+      <Field
+        name="next"
         label="New password"
+        type="password"
         autoComplete="new-password"
         value={next}
-        onChange={setNext}
-        error={error}
+        onText={setNext}
+        error={form.errorOf('next')}
       />
-      <PasswordField
-        id="again"
+      <Field
+        name="again"
         label="New password again"
+        type="password"
         autoComplete="new-password"
         value={again}
-        onChange={setAgain}
-        error={error}
+        onText={setAgain}
+        error={form.errorOf('again')}
       />
-      {error && (
-        <p id="password-error" className="error" role="alert">
-          {error.message}
-        </p>
-      )}
-      <p role="status">{message}</p>
-      <button type="submit" className="button main" aria-disabled={isBusy}>
-        {isBusy ? 'Saving…' : 'Change password'}
-      </button>
-    </form>
+      <Problem text={form.problem} />
+      <p role="status">{showsMessage && 'Password changed. Your other devices are signed out.'}</p>
+      <Button type="submit" kind="main" isBusy={form.isBusy}>
+        {form.isBusy ? 'Saving…' : 'Change password'}
+      </Button>
+    </Sheet>
   );
 }
 
@@ -135,45 +104,32 @@ function Download({ token }) {
   }
 
   return (
-    <section className="sheet account-part">
-      <h2>Your notes as a file</h2>
+    <Sheet title="Your notes as a file" className="form account-part">
       <p>All notes with their answers, as JSON.</p>
-      <label className="check">
-        <input type="checkbox" checked={withDeleted} onChange={(event) => setWithDeleted(event.target.checked)} />
-        With deleted notes
-      </label>
-      {error && (
-        <p className="error" role="alert">
-          {error}
-        </p>
-      )}
-      <button type="button" className="button" aria-disabled={isBusy} onClick={download}>
+      <Checkbox label="With deleted notes" isChecked={withDeleted} onCheck={setWithDeleted} />
+      <Problem text={error} />
+      <Button isBusy={isBusy} onClick={download}>
         {isBusy ? 'Preparing…' : 'Download'}
-      </button>
-    </section>
+      </Button>
+    </Sheet>
   );
 }
 
 export default function AccountPage({ token, user, onNewTokens, onSignOut }) {
   const joined = user.createdAt.slice(0, 10);
+  const lead = (
+    <>
+      <b>{user.email}</b>, since {formatDate(joined)} {joined.slice(0, 4)}
+    </>
+  );
   return (
-    <ReadingPage title="Account">
-      <h1>Account</h1>
-      <p className="lead account-name">
-        <b>{user.email}</b>, since {formatDate(joined)} {joined.slice(0, 4)}
-      </p>
+    <ReadingPage title="Account" lead={lead}>
       <div className="actions">
-        <Link to="/account/statistics" className="button main">
+        <Button kind="main" to="/account/statistics">
           Statistics
-        </Link>
-        {user.role === 'ADMIN' && (
-          <Link to="/account/users" className="button">
-            Users
-          </Link>
-        )}
-        <button type="button" className="button" onClick={onSignOut}>
-          Sign out
-        </button>
+        </Button>
+        {user.role === 'ADMIN' && <Button to="/account/users">Users</Button>}
+        <Button onClick={onSignOut}>Sign out</Button>
       </div>
       <div className="account-parts">
         <ChangePassword token={token} email={user.email} onNewTokens={onNewTokens} />

@@ -1,15 +1,17 @@
 import { Link, NavLink } from 'react-router-dom';
-import '../styles/solidify.css';
+import Button from '../ui/Button';
+import Icon from '../ui/Icon';
+import '../styles/index.css';
 
 const TABS = [
-  { to: '/', label: 'Today', icon: 'M7 7h13v13H7zM4 16V4h12' },
-  { to: '/notes', label: 'All notes', icon: 'M4 6h16M4 12h16M4 18h10' },
-  { to: '/calendar', label: 'Calendar', icon: 'M4 6h16v14H4zM4 11h16M9 3v4M15 3v4' },
+  { to: '/', label: 'Today', icon: 'today' },
+  { to: '/notes', label: 'All notes', icon: 'list' },
+  { to: '/calendar', label: 'Calendar', icon: 'calendar' },
   {
     to: '/how-it-works',
     label: 'How it works',
     shortLabel: 'Guide', // a phone has no room for the long one
-    icon: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.7M12 16.8v.1',
+    icon: 'help',
   },
 ];
 
@@ -29,9 +31,7 @@ export default function SolidifyShell({ waitingCount, isDemo, children }) {
         <nav className="tabs" aria-label="Main">
           {TABS.map(({ to, label, shortLabel, icon }) => (
             <NavLink key={to} to={to} end={to === '/'}>
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d={icon} />
-              </svg>
+              <Icon name={icon} />
               {shortLabel ? (
                 <>
                   <span className="wide-only">{label}</span>
@@ -49,9 +49,23 @@ export default function SolidifyShell({ waitingCount, isDemo, children }) {
             </NavLink>
           ))}
         </nav>
-        <Link to={isDemo ? '/create-account' : '/account'} className="button join">
-          {isDemo ? 'Create account' : 'Account'}
-        </Link>
+        <div className="top-account">
+          {isDemo ? (
+            <>
+              <Link to="/sign-in" className="top-sign-in">
+                Sign in
+              </Link>
+              <Button to="/create-account" className="join">
+                <span className="long-name">Create account</span>
+                <span className="short-name">Sign up</span>
+              </Button>
+            </>
+          ) : (
+            <Button to="/account" className="join">
+              Account
+            </Button>
+          )}
+        </div>
       </header>
       {children}
     </div>

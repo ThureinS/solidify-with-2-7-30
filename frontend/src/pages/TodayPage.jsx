@@ -1,19 +1,19 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { addDays, daysBetween, inDays, plural } from '../dates';
 import { activeCount, answersOn, comingDays, finishedCount, waitingNotes } from '../review/reviewReducer';
 import { afterReview } from '../review/schedule';
 import Pockets from '../components/Pockets';
 import ReviewCard from '../components/ReviewCard';
+import Button from '../ui/Button';
 
 function NoNotesYet() {
   return (
     <div className="done">
       <h1>Add your first note</h1>
       <p>We ask you about it after 2, 7 and 30 days.</p>
-      <Link to="/notes/new" className="button main" data-focus="next">
+      <Button kind="main" to="/notes/new" data-focus="next">
         Add a note
-      </Link>
+      </Button>
     </div>
   );
 }
@@ -31,13 +31,13 @@ function DoneForToday({ coming, today, answeredCount, onRestart }) {
       </p>
       <div className="actions">
         {onRestart && (
-          <button type="button" className="button main" data-focus="next" onClick={onRestart}>
+          <Button kind="main" data-focus="next" onClick={onRestart}>
             Start again
-          </button>
+          </Button>
         )}
-        <Link to="/notes/new" className={onRestart ? 'button' : 'button main'} data-focus={onRestart ? undefined : 'next'}>
+        <Button to="/notes/new" kind={onRestart ? '' : 'main'} data-focus={onRestart ? undefined : 'next'}>
           Add a note
-        </Link>
+        </Button>
       </div>
     </div>
   );
@@ -95,9 +95,9 @@ export default function TodayPage({ title, state, onAction, onRestart }) {
         <div className="message">
           <span role="status">{message}</span>
           {state.before && (
-            <button type="button" className="button" onClick={() => act({ type: 'undo' })}>
+            <Button onClick={() => act({ type: 'undo' })}>
               Undo
-            </button>
+            </Button>
           )}
         </div>
       </div>

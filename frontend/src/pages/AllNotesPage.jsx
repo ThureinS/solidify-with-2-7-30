@@ -1,11 +1,14 @@
 import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import LoadProblem from '../components/LoadProblem';
-import ReadingPage from '../components/ReadingPage';
 import useFoundNotes from '../components/useFoundNotes';
 import { addDays, plural } from '../dates';
 import { noteStatus } from '../notes';
 import { activeCount, finishedCount } from '../review/reviewReducer';
+import Button from '../ui/Button';
+import ChoiceBar from '../ui/ChoiceBar';
+import Field from '../ui/Field';
+import LoadProblem from '../ui/LoadProblem';
+import ReadingPage from '../ui/ReadingPage';
 import { FIRST_LIST_VIEW, NOTES_AT_ONCE } from './firstViews';
 
 const FIXED_GAPS = [2, 7, 30];
@@ -104,36 +107,26 @@ export default function AllNotesPage({ state, isDemo, view, onView, notesSource 
   }
 
   return (
-    <ReadingPage title="All notes">
-      <h1>All notes</h1>
-      {isDemo && <p className="lead">Sample notes. A refresh resets them.</p>}
+    <ReadingPage title="All notes" lead={isDemo && 'Sample notes. A refresh resets them.'}>
       <div className="list-tools">
-        <Link to="/notes/new" className="button main">
+        <Button kind="main" to="/notes/new">
           Add a note
-        </Link>
-        <input
+        </Button>
+        <Field
           ref={searchField}
           type="search"
-          aria-label="Search notes"
-          placeholder="Search notes"
+          label="Search notes"
           maxLength={200}
           value={view.search}
-          onChange={(event) => change({ search: event.target.value })}
+          onText={(search) => change({ search })}
         />
       </div>
-      <div className="filter" role="group" aria-label="Show">
-        {FILTERS.map(({ show, label }) => (
-          <button
-            key={show}
-            type="button"
-            className="button"
-            aria-pressed={view.show === show}
-            onClick={() => change({ show })}
-          >
-            {label} {counts[show]}
-          </button>
-        ))}
-      </div>
+      <ChoiceBar
+        label="Show"
+        options={FILTERS.map(({ show, label }) => ({ value: show, text: `${label} ${counts[show]}` }))}
+        picked={view.show}
+        onPick={(show) => change({ show })}
+      />
 
       <div ref={list} aria-busy={!found}>
         <p className="visually-hidden" role="status">
@@ -145,9 +138,7 @@ export default function AllNotesPage({ state, isDemo, view, onView, notesSource 
           <div className="no-match">
             <p>{view.search.trim() ? 'No note matches.' : 'No notes here.'}</p>
             {view.search.trim() && (
-              <button type="button" className="button" onClick={clearSearch}>
-                Clear search
-              </button>
+              <Button onClick={clearSearch}>Clear search</Button>
             )}
           </div>
         )}
@@ -164,9 +155,9 @@ export default function AllNotesPage({ state, isDemo, view, onView, notesSource 
           </section>
         ))}
         {hasMore && (
-          <button type="button" className="button more" onClick={showMore}>
+          <Button className="more" onClick={showMore}>
             Show more notes
-          </button>
+          </Button>
         )}
       </div>
     </ReadingPage>

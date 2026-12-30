@@ -1,0 +1,750 @@
+/* Reading pages */
+.solidify .reading-page {
+  display: grid;
+  align-content: start;
+  gap: 28px;
+  width: 100%;
+  max-width: 70rem;
+  margin: 0 auto;
+  padding: clamp(20px, 4vw, 52px) 20px 110px;
+}
+.solidify .lead {
+  max-width: 44em;
+}
+/* A note keeps the line breaks that a person typed. */
+.solidify .note-sheet :is(h1, .lead),
+.solidify .card h2 {
+  white-space: pre-line;
+}
+.solidify .note {
+  font-size: var(--text-s);
+}
+.solidify .done .actions {
+  justify-content: center;
+}
+/* All notes: a box of index cards. The card under the pointer is pulled out. */
+.solidify .list-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px 12px; /* the label of the field needs room above */
+}
+.solidify .list-tools .field {
+  flex: 1 1 220px;
+  width: auto;
+}
+.solidify .group-title {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 26px 0 10px;
+}
+.solidify section:first-of-type > .group-title {
+  margin-top: 4px;
+}
+.solidify .group-title span {
+  font-size: var(--text-s);
+}
+.solidify .note-rows {
+  display: grid;
+  gap: 6px;
+}
+.solidify .note-rows a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 8.25rem 9.375rem;
+  align-items: center;
+  gap: 4px 22px;
+  min-height: 64px;
+  padding: 13px 20px;
+  border-radius: 12px;
+  background: #fff;
+  font-size: var(--text-s);
+  text-decoration: none;
+  transition:
+    transform 0.18s ease-out,
+    box-shadow 0.18s ease-out;
+}
+.solidify .note-rows b {
+  display: block;
+  font-size: var(--text-m);
+  font-weight: 700;
+  line-height: 1.35;
+}
+.solidify .note-rows small {
+  display: block;
+  font-size: var(--text-s);
+  line-height: 1.4;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.solidify .row-text {
+  overflow-wrap: anywhere;
+}
+.solidify .note-rows a:focus-visible {
+  transform: translateX(14px);
+}
+@media (hover: hover) {
+  .solidify .note-rows a:hover {
+    transform: translateX(14px);
+    box-shadow:
+      -14px 0 0 var(--accent),
+      0 8px 22px #0000001f;
+  }
+}
+.solidify .progress {
+  display: flex;
+  gap: 5px;
+}
+.solidify .progress i {
+  display: grid;
+  place-items: center;
+  width: 2.375rem;
+  height: 1.875rem;
+  border: 2px solid var(--line);
+  border-radius: 7px;
+  color: var(--quiet);
+  font-size: var(--text-s);
+  font-style: normal;
+  font-weight: 700;
+  line-height: 1;
+}
+.solidify .progress .progress-done {
+  border-color: var(--dark);
+  background: var(--dark);
+  color: #fff;
+}
+.solidify .progress .progress-next {
+  border-color: var(--dark);
+  color: var(--dark);
+}
+.solidify .no-match {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+}
+.solidify .more {
+  margin-top: 14px;
+}
+/* One note */
+.solidify .folder {
+  position: relative;
+  display: grid;
+  margin-top: 44px;
+  padding: 12px;
+  border-radius: 0 30px 30px;
+  background: var(--pocket);
+  color: #fff;
+}
+.solidify .folder-tab {
+  position: absolute;
+  bottom: calc(100% - 1px);
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 6px 22px 0 16px;
+  border-radius: 18px 18px 0 0;
+  background: var(--pocket);
+  font-weight: 700;
+  text-decoration: none;
+}
+/* The round inner corner between the tab and the pocket. */
+.solidify .folder-tab::after {
+  content: '';
+  position: absolute;
+  bottom: 1px;
+  left: 100%;
+  width: 16px;
+  height: 16px;
+  background: radial-gradient(circle at 100% 0, transparent 15.5px, var(--pocket) 16px);
+}
+.solidify .folder-tab svg {
+  transition: transform 0.18s ease-out;
+}
+.solidify .folder-tab:focus-visible {
+  outline-color: #fff;
+  outline-offset: -5px;
+}
+@media (hover: hover) {
+  .solidify .folder-tab:hover svg {
+    transform: translateX(-4px);
+  }
+}
+.solidify .folder .sheet {
+  border-radius: var(--radius-m);
+  color: var(--dark);
+}
+.solidify .note-sheet {
+  display: grid;
+  gap: 12px;
+  padding: clamp(18px, 3vw, 34px);
+  overflow-wrap: anywhere;
+}
+.solidify .note-sheet h1 {
+  font-size: var(--text-xl);
+  line-height: 1.25;
+}
+.solidify .note-days {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 14px 6px 4px;
+}
+.solidify .note-days li {
+  padding: 6px 14px;
+  border-radius: 8px;
+  background: var(--day);
+  font-weight: 700;
+}
+.solidify .note-days .note-day-today {
+  background: #fff;
+  color: var(--dark);
+}
+.solidify .note-sheet h1.long-text {
+  font-size: var(--text-l);
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0;
+  text-wrap: pretty;
+}
+.solidify .answer-log {
+  margin-top: 8px;
+}
+.solidify .answer-log li {
+  padding: 8px 0;
+  border-top: 2px solid var(--line);
+}
+.solidify .answer-log b {
+  display: inline-block;
+  width: 5.5em;
+}
+/* The memory curve and the weekly answers. The drawing is stretched to its
+   place; the texts stand beside it, so they keep their size. */
+.solidify .chart {
+  display: grid;
+  gap: 6px;
+}
+.solidify .chart-value {
+  font-size: var(--text-l);
+}
+.solidify .plot {
+  position: relative;
+  height: 11rem;
+  margin: 1.5rem 0 6px 3rem;
+}
+.solidify .plot svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.solidify .plot polyline {
+  fill: none;
+  stroke: var(--remembered);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.solidify .plot-line {
+  position: absolute;
+  inset-inline: 0;
+  border-top: 1px solid var(--line);
+  font-size: var(--text-xs);
+  line-height: 0;
+  text-indent: -3rem;
+}
+.solidify .plot-next {
+  position: absolute;
+  inset-block: 0;
+  border-left: 1.5px dashed var(--quiet);
+  font-size: var(--text-xs);
+  white-space: nowrap;
+}
+.solidify .plot-next span {
+  position: absolute;
+  bottom: 100%;
+  left: -1px;
+}
+.solidify .plot-dot {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  margin: -7px;
+  border: 2px solid #fff;
+  border-radius: var(--radius-round);
+  background: var(--accent);
+}
+.solidify .plot-ends {
+  display: flex;
+  justify-content: space-between;
+  margin-left: 3rem;
+}
+.solidify .chart input[type='range'] {
+  /* The thumb is 22px wide: half of it stands outside, so it is under the dot.
+     --edge: how far the first and the last point stand inside the plot. */
+  width: calc(100% - 3rem + 22px - 2 * var(--edge, 0px));
+  min-height: 44px;
+  margin: 0 0 0 calc(3rem - 11px + var(--edge, 0px));
+  padding: 0;
+  border: 0;
+  background: none;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+/* Add a note: the card stands where it stands on Today. */
+.solidify .add-page {
+  --card-width: 100%;
+  --gap: 34px;
+  gap: 0;
+  justify-items: center;
+  max-width: 46.25rem;
+  margin-block: auto;
+  padding-block: 20px 48px;
+}
+.solidify .add-page .lead {
+  margin-top: 8px;
+  text-align: center;
+  text-wrap: balance;
+}
+.solidify .add-page .card {
+  gap: 18px;
+  min-height: 0;
+}
+.solidify .add-page .card .button {
+  min-height: 56px;
+}
+.solidify .ask-dates {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 10px;
+  margin-top: var(--gap);
+  font-weight: 600;
+}
+.solidify .ask-dates li {
+  padding: 6px 16px;
+  border-radius: var(--radius-round);
+  background: #fff;
+}
+.solidify .ask-dates small {
+  font-weight: 500;
+}
+.solidify .add-page .note {
+  margin-top: 14px;
+  text-wrap: balance;
+  text-align: center;
+}
+/* Calendar: what you answered and what is coming, on one page */
+.solidify .calendar {
+  display: grid;
+  grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
+  gap: 16px;
+}
+.solidify .month-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.solidify .month-top h2 {
+  flex: 1;
+  font-size: var(--text-xl);
+}
+.solidify .month-top .button {
+  min-width: 48px;
+  padding: 0;
+  font-size: var(--text-xl);
+  line-height: 1;
+}
+.solidify .month-top .button[aria-disabled='true'] {
+  opacity: 0.3;
+  cursor: default;
+}
+.solidify .month-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+}
+.solidify .weekday {
+  padding-left: 4px;
+  font-size: var(--text-s);
+  font-weight: 600;
+}
+.solidify .calendar-day {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  min-height: 62px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--empty-day);
+  color: var(--dark);
+  font: inherit;
+  font-size: var(--text-xs);
+  line-height: 1.15;
+}
+.solidify button.calendar-day {
+  cursor: pointer;
+}
+/* The number stands on a small card, so nobody reads it as a date. */
+.solidify .calendar-day b {
+  display: grid;
+  place-items: center;
+  align-self: flex-end;
+  min-width: 1.5rem;
+  height: 1.8125rem;
+  padding: 0 5px;
+  border-radius: 4px;
+  background: #fff;
+  box-shadow:
+    2px -2px 0 -0.5px #fff,
+    2px -2px 0 0.5px #0005;
+  color: var(--dark);
+  font-weight: 700;
+  line-height: 1;
+}
+.solidify .day-level-1 {
+  background: var(--level-1);
+}
+.solidify .day-level-2 {
+  background: var(--level-2);
+}
+.solidify .day-level-3 {
+  background: var(--level-3);
+}
+.solidify .day-level-4 {
+  background: var(--level-4);
+  color: #fff;
+}
+/* A busy day also looks like a thicker stack of cards. */
+.solidify .calendar-day.day-level-3 {
+  box-shadow:
+    3px 3px 0 -1px #fff,
+    3px 3px 0 0 var(--level-3);
+}
+.solidify .calendar-day.day-level-4 {
+  box-shadow:
+    3px 3px 0 -1px #fff,
+    3px 3px 0 0 var(--level-4),
+    6px 6px 0 -1px #fff,
+    6px 6px 0 0 var(--level-4);
+}
+.solidify .day-to-come {
+  background: #fff;
+  box-shadow: inset 0 0 0 2px var(--dark);
+}
+.solidify .day-to-come b {
+  background: var(--dark);
+  color: #fff;
+}
+.solidify .day-today {
+  background: var(--accent);
+  color: #fff;
+}
+.solidify .calendar-day[aria-pressed='true'] {
+  outline: 3px solid var(--dark);
+  outline-offset: 2px;
+}
+.solidify .calendar-day:focus-visible {
+  outline: 3px dashed var(--dark);
+  outline-offset: 3px;
+}
+@media (hover: hover) {
+  .solidify button.calendar-day:hover {
+    filter: brightness(0.95);
+  }
+}
+.solidify .calendar-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 22px;
+  margin-top: 18px;
+  font-size: var(--text-s);
+}
+.solidify .calendar-key span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.solidify .calendar-key i {
+  width: 18px;
+  min-height: 0;
+  height: 18px;
+  padding: 0;
+  border-radius: 5px;
+}
+.solidify .calendar-key b {
+  display: grid;
+  place-items: center;
+  min-width: 1.25rem;
+  height: 1.5rem;
+  border: 1.5px solid var(--dark);
+  border-radius: 4px;
+  font-size: var(--text-xs);
+  line-height: 1;
+}
+.solidify .day-details {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.solidify .day-details h2 {
+  font-size: var(--text-xl);
+}
+.solidify .day-details h3 {
+  margin-top: 12px;
+  font-size: var(--text-m);
+}
+.solidify .day-details .button {
+  align-self: flex-start;
+}
+.solidify .big-number {
+  font-size: var(--text-number);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+.solidify .day-list :is(a, button) {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 48px;
+  padding: 11px 0;
+  border: 0;
+  border-top: 2px solid var(--line);
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .solidify .day-list :is(a, button):hover {
+    color: var(--accent);
+  }
+}
+.solidify .year {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 18px 12px;
+}
+.solidify .year button {
+  display: grid;
+  align-content: start;
+  gap: 7px;
+  padding: 10px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: var(--text-s);
+  line-height: 1.25;
+  text-align: left;
+  cursor: pointer;
+}
+.solidify .year button[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 3px var(--dark);
+}
+@media (hover: hover) {
+  .solidify .year button:hover {
+    background: var(--tint);
+  }
+}
+.solidify .year small {
+  display: block;
+  font-size: var(--text-xs);
+}
+.solidify .small-month {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 3px;
+}
+.solidify .small-month i {
+  aspect-ratio: 1;
+  border-radius: 3px;
+}
+.solidify .small-month i:not([class]),
+.solidify .small-month i[class=''] {
+  background: var(--empty-day);
+}
+.solidify .small-month .day-to-come {
+  box-shadow: inset 0 0 0 1.5px var(--dark);
+}
+/* How it works, account */
+.solidify .explain {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.solidify .text-sheet {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+}
+/* A white card with a date looks out of each red pocket. */
+.solidify .review-path {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+.solidify .review-path li {
+  display: grid;
+  grid-template-rows: auto 1fr;
+}
+.solidify .path-card {
+  margin: 0 12px -14px;
+  padding: 16px 16px 30px;
+  border-radius: var(--radius-s);
+  background: #fff;
+  box-shadow: 0 -1px 0 #00000045;
+  font-size: var(--text-xl);
+  font-weight: 800;
+  line-height: 1.2;
+}
+.solidify .path-pocket {
+  position: relative;
+  padding: 16px 20px 20px;
+  border-radius: 16px;
+  background: var(--pocket);
+  color: #fff;
+  font-size: var(--text-l);
+  line-height: 1.35;
+}
+.solidify .path-pocket small {
+  display: block;
+  margin-top: 4px;
+  font-size: var(--text-m);
+}
+
+/* The page that shows the parts */
+.solidify .swatches,
+.solidify .icon-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+  gap: 18px;
+  margin-top: 12px;
+}
+.solidify .swatches :is(i, small) {
+  display: block;
+}
+.solidify .swatches i {
+  height: 4rem;
+  margin-bottom: 8px;
+  border: 2px solid var(--dark);
+  border-radius: var(--radius-s);
+}
+.solidify .icon-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.solidify .account-page {
+  max-width: 30rem;
+}
+.solidify .account-name {
+  overflow-wrap: anywhere;
+}
+.solidify .account-parts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  align-items: start;
+  gap: 16px;
+}
+.solidify .account-part {
+  justify-items: start;
+}
+.solidify .account-part p:empty {
+  display: none;
+}
+.solidify .columns {
+  position: absolute;
+  inset: 0;
+  display: flex;
+}
+/* The whole height is the target, not only the coloured part. */
+.solidify .column {
+  flex: 1 1 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0 1px;
+}
+.solidify .column i {
+  width: 100%;
+  max-width: 24px;
+  border-radius: 4px 4px 0 0;
+  background: var(--level-3);
+}
+.solidify .column-picked i {
+  background: var(--remembered);
+}
+.solidify .chart summary {
+  min-height: 44px;
+  align-content: center;
+  font-weight: 700;
+  cursor: pointer;
+}
+.solidify .chart table {
+  width: 100%;
+  max-width: 30rem;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.solidify .chart :is(th, td) {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+}
+.solidify .chart th {
+  font-weight: 600;
+}
+.solidify .chart th:first-child {
+  text-align: left;
+}
+.solidify .chart thead th {
+  font-size: var(--text-xs);
+}
+.solidify .numbers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 40px;
+  margin: 12px 0 0;
+}
+.solidify .numbers dd {
+  margin: 0;
+  font-size: var(--text-2xl);
+  font-weight: 800;
+  line-height: 1.1;
+}
+.solidify .users {
+  display: grid;
+  gap: 6px;
+}
+.solidify .users li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  min-height: 74px;
+  padding: 12px 20px;
+  border-radius: 12px;
+  background: #fff;
+  overflow-wrap: anywhere;
+}
+.solidify .users .user-suspended {
+  background: var(--under-2);
+}
+.solidify .users small {
+  display: block;
+}

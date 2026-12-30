@@ -1,12 +1,16 @@
 import { useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
+import MemoryCurve from '../components/MemoryCurve';
 import NoteFields, { MOST_LETTERS } from '../components/NoteFields';
-import ReadingPage from '../components/ReadingPage';
 import { formatDateOrToday } from '../dates';
 import { isDue, isLongText } from '../notes';
-import { problemText } from '../problemText';
-import MemoryCurve from '../components/MemoryCurve';
+import Button from '../ui/Button';
+import Icon from '../ui/Icon';
+import Problem from '../ui/Problem';
+import ReadingPage from '../ui/ReadingPage';
+import Sheet from '../ui/Sheet';
+import useForm from '../ui/useForm';
 
 const answersOf = (note) => note.reviews.filter((review) => review.result === 'REVIEWED');
 
@@ -36,64 +40,43 @@ function NoteDays({ note, today }) {
 function EditNote({ note, onSave, onCancel }) {
   const [question, setQuestion] = useState(note.question ?? '');
   const [text, setText] = useState(note.text);
-  const [error, setError] = useState(null);
-  const [isBusy, setIsBusy] = useState(false);
 
-  async function handleSubmit(event) {
-    event.preventDefault();
-    if (isBusy) return;
-    if (!text.trim()) {
-      setError({ field: 'text', message: 'Write what you learned first.' });
-      event.target.elements.text.focus();
-      return;
-    }
-    setIsBusy(true);
-    try {
-      await onSave({ question: question.trim() || null, text: text.trim() });
-    } catch (err) {
-      setError({ field: null, message: `Not saved. ${problemText(err)}` });
-      setIsBusy(false);
-    }
-  }
+  const form = useForm({
+    findError: () => (text.trim() ? null : { field: 'text', message: 'Write what you learned first.' }),
+    onSend: () => onSave({ question: question.trim() || null, text: text.trim() }),
+    problemStart: 'Not saved. ',
+  });
 
   return (
-    <form className="sheet edit-note" onSubmit={handleSubmit} noValidate>
+    <Sheet as="form" className="form" {...form.formProps}>
       <NoteFields
         questionFirst
         question={question}
         text={text}
         onQuestion={setQuestion}
         onText={setText}
-        error={error}
-        isBusy={isBusy}
+        form={form}
         mostLetters={Math.max(MOST_LETTERS, note.text.length)}
       />
-      {error && !error.field && (
-        <p className="error" role="alert">
-          {error.message}
-        </p>
-      )}
+      <Problem text={form.problem} />
       <div className="actions">
-        <button type="submit" className="button main" aria-disabled={isBusy}>
-          {isBusy ? 'Saving…' : 'Save'}
-        </button>
-        <button type="button" className="button" onClick={onCancel}>
-          Cancel
-        </button>
+        <Button type="submit" kind="main" isBusy={form.isBusy}>
+          {form.isBusy ? 'Saving…' : 'Save'}
+        </Button>
+        <Button onClick={onCancel}>Cancel</Button>
       </div>
-    </form>
+    </Sheet>
   );
 }
 
 function NoteIsGone({ isDemo }) {
   return (
     <ReadingPage title="This note is gone">
-      <h1>This note is gone</h1>
       <p>{isDemo ? 'It was deleted, or the demo restarted.' : 'It was deleted.'}</p>
       <div>
-        <Link to="/notes" className="button main">
+        <Button kind="main" to="/notes">
           All notes
-        </Link>
+        </Button>
       </div>
     </ReadingPage>
   );
@@ -127,14 +110,12 @@ export default function NotePage({ state, isDemo, onAction, onEdit }) {
   }
 
   return (
-    <ReadingPage title={note.question || note.text}>
+    <ReadingPage title={note.question || note.text} hasHeading={false}>
       {/* The note stands in a red pocket, like the cards on Today. The tab of
           the pocket goes back to the box with all notes. */}
       <div className="folder">
         <Link to="/notes" className="folder-tab">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M19 12H5M11 6l-6 6 6 6" />
-          </svg>
+          <Icon name="back" />
           All notes
         </Link>
         {isEditing ? (
@@ -150,10 +131,10 @@ export default function NotePage({ state, isDemo, onAction, onEdit }) {
             />
           </>
         ) : (
-          <div className="sheet note-sheet">
+          <Sheet as="div" className="note-sheet">
             <h1 className={isLongText(note.question || note.text) ? 'long-text' : ''}>{note.question || note.text}</h1>
             {note.question && <p className="lead">{note.text}</p>}
-          </div>
+          </Sheet>
         )}
 
         <NoteDays note={note} today={today} />
@@ -161,24 +142,24 @@ export default function NotePage({ state, isDemo, onAction, onEdit }) {
 
       <div className="actions">
         {isDue(note, today) && (
-          <button type="button" className="button main" onClick={answerNow}>
+          <Button kind="main" onClick={answerNow}>
             Answer it now
-          </button>
+          </Button>
         )}
         {!isEditing && (
-          <button type="button" className="button" ref={editButton} onClick={() => setIsEditing(true)}>
+          <Button ref={editButton} onClick={() => setIsEditing(true)}>
             {note.question ? 'Edit' : 'Write a question'}
-          </button>
+          </Button>
         )}
-        <button type="button" className="button" onClick={() => onAction({ type: 'startOver', id })}>
+        <Button onClick={() => onAction({ type: 'startOver', id })}>
           Start over
-        </button>
-        <button type="button" className="button" onClick={() => onAction({ type: 'startOver', id, mode: otherMode })}>
+        </Button>
+        <Button onClick={() => onAction({ type: 'startOver', id, mode: otherMode })}>
           {otherMode === 'ADAPTIVE' ? 'Use adaptive dates' : 'Use 2, 7, 30 days'}
-        </button>
-        <button type="button" className="button" onClick={() => onAction({ type: 'delete', id })}>
+        </Button>
+        <Button onClick={() => onAction({ type: 'delete', id })}>
           Delete
-        </button>
+        </Button>
       </div>
 
       {note.stability !== null && note.mode === 'ADAPTIVE' && <MemoryCurve note={note} today={today} />}

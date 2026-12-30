@@ -1,15 +1,15 @@
 import { useCallback } from 'react';
-import { Link } from 'react-router-dom';
 import { getStats } from '../api';
-import LoadProblem from '../components/LoadProblem';
-import ReadingPage from '../components/ReadingPage';
 import useLoaded from '../components/useLoaded';
 import WeeklyAnswers from '../components/WeeklyAnswers';
+import Button from '../ui/Button';
+import LoadProblem from '../ui/LoadProblem';
+import ReadingPage from '../ui/ReadingPage';
+import Sheet from '../ui/Sheet';
 
 function Numbers({ title, numbers }) {
   return (
-    <section className="sheet">
-      <h2>{title}</h2>
+    <Sheet title={title}>
       <dl className="numbers">
         {numbers.map(({ label, value }) => (
           <div key={label}>
@@ -18,7 +18,7 @@ function Numbers({ title, numbers }) {
           </div>
         ))}
       </dl>
-    </section>
+    </Sheet>
   );
 }
 
@@ -63,12 +63,9 @@ export default function StatisticsPage({ token, today }) {
 
   return (
     <ReadingPage title="Statistics">
-      <h1>Statistics</h1>
       {content}
       <div>
-        <Link to="/account" className="button">
-          Back to Account
-        </Link>
+        <Button to="/account">Back to Account</Button>
       </div>
     </ReadingPage>
   );

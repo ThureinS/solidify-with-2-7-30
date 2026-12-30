@@ -1,7 +1,7 @@
 import { useMemo, useReducer, useState } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import SolidifyShell from './components/SolidifyShell';
-import Toast from './components/Toast';
+import Toast from './ui/Toast';
 import usePageChange from './components/usePageChange';
 import { todayLocal } from './dates';
 import { startDemo } from './demo/startDemo';
@@ -11,6 +11,7 @@ import AddNotePage from './pages/AddNotePage';
 import AllNotesPage from './pages/AllNotesPage';
 import CalendarPage from './pages/CalendarPage';
 import { FIRST_LIST_VIEW, firstCalendarView } from './pages/firstViews';
+import DesignSystemPage from './pages/DesignSystemPage';
 import HowItWorksPage from './pages/HowItWorksPage';
 import NotePage from './pages/NotePage';
 import TodayPage from './pages/TodayPage';
@@ -81,6 +82,7 @@ export default function DemoApp({ onLoggedIn }) {
           }
         />
         <Route path="how-it-works" element={<HowItWorksPage isDemo />} />
+        <Route path="design-system" element={<DesignSystemPage />} />
         <Route
           path="create-account"
           element={<AccountFormPage key="create" kind="create" onLoggedIn={onLoggedIn} />}

@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import Button from './Button';
 
 // A question before something that "undo" cannot take back completely. The
 // browser's own <dialog> keeps the focus inside and closes on Escape.
@@ -18,12 +19,12 @@ export default function ConfirmDialog({ title, text, button, onConfirm, onClose 
       <h2 id="confirm-title">{title}</h2>
       <p>{text}</p>
       <div className="actions">
-        <button type="button" className="button main" onClick={onConfirm}>
+        <Button kind="main" onClick={onConfirm}>
           {button}
-        </button>
-        <button type="button" ref={cancelButton} className="button" onClick={onClose}>
+        </Button>
+        <Button ref={cancelButton} onClick={onClose}>
           Cancel
-        </button>
+        </Button>
       </div>
     </dialog>
   );

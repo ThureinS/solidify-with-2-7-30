@@ -1,61 +1,48 @@
+import Field from '../ui/Field';
+
 export const MOST_LETTERS = 500;
 
 // The two fields of a note, for "Add a note" and for "Edit". An old note can be
-// longer than a new one may be, so "Edit" gives its own limit.
+// longer than a new one may be, so "Edit" gives its own limit. form comes from
+// useForm.
 export default function NoteFields({
   text,
   question,
   onText,
   onQuestion,
-  error,
+  form,
   questionFirst = false,
   mostLetters = MOST_LETTERS,
-  isBusy = false, // while the note is saved, nothing new can be typed
 }) {
-  function errorProps(field) {
-    return error?.field === field ? { 'aria-invalid': true, 'aria-describedby': 'note-error' } : {};
-  }
-  const errorText = (field) =>
-    error?.field === field && (
-      <p id="note-error" className="error" role="alert">
-        {error.message}
-      </p>
-    );
-
   const textField = (
-    <div className="field" key="text">
-      <label htmlFor="note-text">What did you learn?</label>
-      <textarea
-        id="note-text"
-        name="text"
-        rows={3}
-        maxLength={mostLetters}
-        placeholder="Docker containers share the kernel of the host machine."
-        value={text}
-        readOnly={isBusy}
-        onChange={(event) => onText(event.target.value)}
-        {...errorProps('text')}
-      />
-      {errorText('text')}
-    </div>
+    <Field
+      key="text"
+      name="text"
+      label="What did you learn?"
+      example="Containers share the kernel of the host."
+      isLong
+      rows={3}
+      maxLength={mostLetters}
+      value={text}
+      onText={onText}
+      readOnly={form.isBusy} // while the note is saved, nothing new can be typed
+      error={form.errorOf('text')}
+    />
   );
   const questionField = (
-    <div className="field" key="question">
-      <label htmlFor="note-question">Which question does it answer?</label>
-      <input
-        id="note-question"
-        name="question"
-        maxLength={200}
-        autoComplete="off"
-        autoFocus={questionFirst}
-        placeholder="What do Docker containers share with the machine?"
-        value={question}
-        readOnly={isBusy}
-        onChange={(event) => onQuestion(event.target.value)}
-        {...errorProps('question')}
-      />
-      {errorText('question')}
-    </div>
+    <Field
+      key="question"
+      name="question"
+      label="The question it answers"
+      example="What do containers share?"
+      maxLength={200}
+      autoComplete="off"
+      autoFocus={questionFirst}
+      value={question}
+      onText={onQuestion}
+      readOnly={form.isBusy}
+      error={form.errorOf('question')}
+    />
   );
 
   return questionFirst ? [questionField, textField] : [textField, questionField];

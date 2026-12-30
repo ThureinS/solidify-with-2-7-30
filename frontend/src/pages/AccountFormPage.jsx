@@ -1,111 +1,79 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { login, register } from '../api';
-import ReadingPage from '../components/ReadingPage';
 import { PASSWORD_RULE, isGoodPassword } from '../password';
-import { problemText } from '../problemText';
+import Button from '../ui/Button';
+import Field from '../ui/Field';
+import Problem from '../ui/Problem';
+import ReadingPage from '../ui/ReadingPage';
+import Sheet from '../ui/Sheet';
+import useForm from '../ui/useForm';
 
 const TEXTS = {
-  create: { title: 'Create an account', button: 'Create account', busy: 'Creating your account…' },
-  signIn: { title: 'Sign in', button: 'Sign in', busy: 'Signing in…' },
+  create: {
+    title: 'Create an account',
+    lead: 'Keep your own notes. It starts empty.',
+    button: 'Create account',
+    busy: 'Creating your account…',
+  },
+  signIn: { title: 'Sign in', lead: 'Your notes are waiting.', button: 'Sign in', busy: 'Signing in…' },
 };
-
-function findError(isNew, email, password) {
-  if (!/.+@.+\..+/.test(email)) {
-    return { field: 'email', message: 'Enter an email address, for example name@example.com.' };
-  }
-  if (isNew && !isGoodPassword(password)) return { field: 'password', message: PASSWORD_RULE };
-  if (!password) return { field: 'password', message: 'Enter your password.' };
-  return null;
-}
 
 // One form for "Create an account" and "Sign in". kind is 'create' or 'signIn'.
 export default function AccountFormPage({ kind, onLoggedIn }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [error, setError] = useState(null);
-  const [isBusy, setIsBusy] = useState(false);
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const isNew = kind === 'create';
   const texts = TEXTS[kind];
 
-  async function handleSubmit(event) {
-    event.preventDefault();
-    if (isBusy) return;
-    const fields = event.target.elements;
-    const found = findError(isNew, email.trim(), password);
-    setError(found);
-    if (found) {
-      fields[found.field].focus();
-      return;
+  function findError() {
+    if (!/.+@.+\..+/.test(email.trim())) {
+      return { field: 'email', message: 'Enter an email address, for example name@example.com.' };
     }
-    setIsBusy(true);
-    try {
-      if (isNew) await register(email.trim(), password);
-      const { accessToken, refreshToken } = await login(email.trim(), password);
-      // A link to someone's own page (a note, the history) stays where it is.
-      if (pathname === '/create-account' || pathname === '/sign-in') navigate('/', { replace: true });
-      onLoggedIn(accessToken, refreshToken);
-    } catch (err) {
-      setError({ field: null, message: problemText(err) });
-      setIsBusy(false);
-    }
+    if (isNew && !isGoodPassword(password)) return { field: 'password', message: PASSWORD_RULE };
+    if (!password) return { field: 'password', message: 'Enter your password.' };
+    return null;
   }
 
-  function errorProps(field, otherDescription) {
-    const isWrong = error?.field === field;
-    return {
-      'aria-invalid': isWrong || undefined,
-      'aria-describedby': [otherDescription, isWrong && 'account-error'].filter(Boolean).join(' ') || undefined,
-    };
+  async function send() {
+    if (isNew) await register(email.trim(), password);
+    const { accessToken, refreshToken } = await login(email.trim(), password);
+    // A link to someone's own page (a note, the history) stays where it is.
+    if (pathname === '/create-account' || pathname === '/sign-in') navigate('/', { replace: true });
+    onLoggedIn(accessToken, refreshToken);
   }
+
+  const form = useForm({ findError, onSend: send });
 
   return (
-    <ReadingPage title={texts.title} className="account-page">
-      <h1>{texts.title}</h1>
-      <p className="lead">
-        {isNew ? 'Keep your own notes. It starts empty.' : 'Your notes are waiting.'}
-      </p>
-      <form className="sheet" onSubmit={handleSubmit} noValidate>
-        <div className="field">
-          <label htmlFor="email">Email</label>
-          <input
-            id="email"
-            name="email"
-            type="email"
-            autoComplete="email"
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-            {...errorProps('email')}
-          />
-        </div>
-        <div className="field">
-          <label htmlFor="password">Password</label>
-          <input
-            id="password"
-            name="password"
-            type="password"
-            autoComplete={isNew ? 'new-password' : 'current-password'}
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-            {...errorProps('password', isNew && 'password-rule')}
-          />
-          {isNew && (
-            <p id="password-rule" className="note">
-              8 or more characters, a letter, a number
-            </p>
-          )}
-        </div>
-        {error && (
-          <p id="account-error" className="error" role="alert">
-            {error.message}
-          </p>
-        )}
-        <button type="submit" className="button main" aria-disabled={isBusy}>
-          {isBusy ? texts.busy : texts.button}
-        </button>
-      </form>
+    <ReadingPage title={texts.title} lead={texts.lead} className="account-page">
+      <Sheet as="form" className="form" {...form.formProps}>
+        <Field
+          name="email"
+          label="Email"
+          type="email"
+          autoComplete="email"
+          value={email}
+          onText={setEmail}
+          error={form.errorOf('email')}
+        />
+        <Field
+          name="password"
+          label="Password"
+          type="password"
+          autoComplete={isNew ? 'new-password' : 'current-password'}
+          hint={isNew && '8 or more characters, a letter, a number'}
+          value={password}
+          onText={setPassword}
+          error={form.errorOf('password')}
+        />
+        <Problem text={form.problem} />
+        <Button type="submit" kind="main" isBusy={form.isBusy}>
+          {form.isBusy ? texts.busy : texts.button}
+        </Button>
+      </Sheet>
       <p>
         {isNew ? 'You have an account? ' : 'No account yet? '}
         <Link to={isNew ? '/sign-in' : '/create-account'}>{isNew ? 'Sign in' : 'Create one'}</Link>

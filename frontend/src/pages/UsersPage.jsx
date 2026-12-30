@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { listUsers, suspendUser, unsuspendUser } from '../api';
-import ConfirmDialog from '../components/ConfirmDialog';
-import LoadProblem from '../components/LoadProblem';
-import ReadingPage from '../components/ReadingPage';
-import Toast from '../components/Toast';
 import useLoaded from '../components/useLoaded';
 import { formatDate, plural } from '../dates';
 import { problemText } from '../problemText';
+import Button from '../ui/Button';
+import ConfirmDialog from '../ui/ConfirmDialog';
+import LoadProblem from '../ui/LoadProblem';
+import ReadingPage from '../ui/ReadingPage';
+import Toast from '../ui/Toast';
 
 function describe(user, isMe) {
   const joined = user.createdAt.slice(0, 10);
@@ -63,13 +63,11 @@ export default function UsersPage({ token, me }) {
   }
 
   return (
-    <ReadingPage title="Users">
-      <h1>Users</h1>
+    <ReadingPage title="Users" lead={data && plural(data.total, 'account')}>
       {error && <LoadProblem error={error} onTryAgain={tryAgain} />}
       {!data && !error && <p role="status">Loading…</p>}
       {data && (
         <>
-          <p className="lead">{plural(data.total, 'account')}</p>
           <ul className="users" ref={list}>
             {data.users.map((user) => (
               <li key={user.id} className={user.isSuspended ? 'user-suspended' : ''}>
@@ -81,26 +79,22 @@ export default function UsersPage({ token, me }) {
                   </small>
                 </span>
                 {user.isSuspended && (
-                  <button
-                    type="button"
-                    className="button"
+                  <Button
                     data-user={user.id}
                     aria-label={`Allow again: ${user.email}`}
                     onClick={() => change(user, false)}
                   >
                     Allow again
-                  </button>
+                  </Button>
                 )}
                 {!user.isSuspended && !user.isDemo && user.id !== me.id && (
-                  <button
-                    type="button"
-                    className="button"
+                  <Button
                     data-user={user.id}
                     aria-label={`Suspend ${user.email}`}
                     onClick={() => setAsked(user)}
                   >
                     Suspend
-                  </button>
+                  </Button>
                 )}
               </li>
             ))}
@@ -109,13 +103,11 @@ export default function UsersPage({ token, me }) {
       )}
       <div className="actions">
         {data && data.users.length < data.total && (
-          <button type="button" className="button main" onClick={showMore}>
+          <Button kind="main" onClick={showMore}>
             Show more users
-          </button>
+          </Button>
         )}
-        <Link to="/account" className="button">
-          Back to Account
-        </Link>
+        <Button to="/account">Back to Account</Button>
       </div>
       <Toast message={message} button="Close" onPress={() => setMessage('')} />
       {asked && (
