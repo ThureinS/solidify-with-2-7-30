@@ -259,8 +259,11 @@ export function changePassword(token, currentPassword, newPassword) {
 }
 
 // limit is omitted -- the backend defaults to 20, matching listItems.
-export function listUsers(token, { page = 1 } = {}) {
-  return request(`/admin/users?page=${page}`, { token });
+// search: a part of the email.
+export function listUsers(token, { page = 1, search = '' } = {}) {
+  const query = new URLSearchParams({ page });
+  if (search) query.set('q', search);
+  return request(`/admin/users?${query}`, { token });
 }
 
 // GET /export returns JSON { user, items } (not a file stream), so request()

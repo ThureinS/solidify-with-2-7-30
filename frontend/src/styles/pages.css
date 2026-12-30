@@ -223,7 +223,8 @@
 }
 .solidify .answer-log b {
   display: inline-block;
-  width: 5.5em;
+  min-width: 7em; /* room for a date with its year */
+  white-space: nowrap;
 }
 /* The memory curve and the weekly answers. The drawing is stretched to its
    place; the texts stand beside it, so they keep their size. */

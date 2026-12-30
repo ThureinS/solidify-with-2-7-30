@@ -66,6 +66,13 @@ test('every page of an account with a history', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Account' })).toBeVisible();
   await expectGoodPage(page);
 
+  await page.getByLabel('Current password').fill('Wrong1234');
+  await page.getByLabel('New password', { exact: true }).fill('Test5678');
+  await page.getByLabel('New password again').fill('Test5678');
+  await page.getByRole('button', { name: 'Change password' }).click();
+  await expect(page.getByLabel('Current password')).toHaveAccessibleDescription('Current password is incorrect.');
+  await expect(page.getByLabel('Current password')).toBeFocused();
+
   await page.getByRole('link', { name: 'Statistics' }).click();
   await page.getByText('All weeks as a table').click();
   await expect(page.getByRole('table')).toBeVisible();
@@ -76,6 +83,10 @@ test('an admin sees the users and is asked before a suspend', async ({ page }) =
   await signIn(page, ...ADMIN);
   await page.getByRole('link', { name: 'Account', exact: true }).click();
   await page.getByRole('link', { name: 'Users' }).click();
+  await page.getByLabel('Search by email').fill('nobody');
+  await expect(page.getByText('No account matches.')).toBeVisible();
+  await page.getByLabel('Search by email').fill('ALICE');
+  await expect(page.getByRole('main').getByRole('listitem')).toHaveCount(1);
   await page.getByRole('button', { name: 'Suspend alice@example.com' }).click();
   await expect(page.getByRole('dialog', { name: 'Suspend this account?' })).toBeVisible();
   await expectGoodPage(page);

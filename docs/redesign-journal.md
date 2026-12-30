@@ -636,3 +636,34 @@ Each entry has these parts, where there is something to say:
 **Explain it yourself**
 1. Why does `main` move only after CI is green on `redesign`, when both have the same commit?
 2. Which other things show a text of the page, but are not made from it by themselves?
+
+## 2026-12-30: A second QA with an account, and five fixes
+
+**Question**: Thurein asked if the QA had also been done signed in. A subagent had done that part, and the journal says little about the admin page. So: does everything also work for a user, an admin and a new account?
+
+**Did, in this order**
+1. Signed in on the local site in Brave with the accounts of `prisma/seed.js`, and with a new account: every page, answering, undo, search, delete, both ways of dates, password, suspend. Also with the clock on 2 January 2027 and with an account that is suspended while it is in use.
+2. The main actions worked and the numbers on Today, Calendar and Statistics agreed. Five weak places came out:
+   - An old note said "3 Jan Answered". It was January 2026, but it looked like the coming one. A date more than half a year away now shows its year.
+   - "Since 30 Dec 2026" on Account and Users took the day from UTC. For an account made before 7 in the morning in Thailand that is the day before. Now it is the day on the clock of the computer.
+   - A wrong current password was reported at the end of the form. Now the message stands at that field, and the field gets the focus.
+   - The list of users had no search. Now it has one, by a part of the email. The API does the search (`GET /admin/users?q=`).
+   - Messages of the API had no full stop, our own had one. `problemText` adds it.
+
+**Why**
+- Half a year and not "another year": on 2 January, "27 Dec" is clear without a year. A date without a year always means the nearest one.
+- `useForm` now accepts an error that names its field. So the page decides which field the server means, and the form shows it like any other wrong field.
+- The API searches and not the browser, because the browser has only 20 users at a time.
+- The full stop is added in one place in the front end. The texts of the API stay as they are, for other programs that use it.
+
+**Checked**: 193 unit tests (4 new), 26 with a database (1 new), lint, 34 browser tests (two of them check more now). By eye at 1280 and 390 px. After the tests one CSS rule changed: the dates with a year broke into two lines on a phone. That was only looked at. Not checked: the live site with an account, a real phone.
+
+**Went wrong**
+- In the first run four browser tests on the phone size ran out of time and one database test failed, while the computer was very busy. Run again, all five passed. In the failed database test the first request never appeared in the log of the API. Why is not known; if it comes back, look there first.
+- The error of the dates was there since the page was built. The demo has no note from last year, so nobody saw it.
+
+**Explain it yourself**
+1. Why does "3 Jan" mean another day on 30 December than on 2 January?
+2. An account was made at 03:00 in Bangkok. Which day does `createdAt.slice(0, 10)` give, and why?
+3. Why must the search for users escape `%` and `_`?
+4. What happens when someone presses "Show more users" and types in the search before the answer comes?

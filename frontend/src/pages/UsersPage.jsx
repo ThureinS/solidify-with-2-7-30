@@ -1,17 +1,19 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { listUsers, suspendUser, unsuspendUser } from '../api';
 import useLoaded from '../components/useLoaded';
-import { formatDate, plural } from '../dates';
+import { formatDateWithYear, localDateOf, plural } from '../dates';
 import { problemText } from '../problemText';
 import Button from '../ui/Button';
 import ConfirmDialog from '../ui/ConfirmDialog';
+import Field from '../ui/Field';
 import LoadProblem from '../ui/LoadProblem';
 import ReadingPage from '../ui/ReadingPage';
 import Toast from '../ui/Toast';
 
+const TYPING_PAUSE_MS = 250;
+
 function describe(user, isMe) {
-  const joined = user.createdAt.slice(0, 10);
-  const parts = [`Since ${formatDate(joined)} ${joined.slice(0, 4)}`];
+  const parts = [`Since ${formatDateWithYear(localDateOf(user.createdAt))}`];
   if (user.role === 'ADMIN') parts.push('admin');
   if (user.isDemo) parts.push('demo account');
   if (isMe) parts.push('you');
@@ -21,10 +23,14 @@ function describe(user, isMe) {
 // Only for an admin. The server refuses to suspend yourself or the demo
 // account, so those two have no button.
 export default function UsersPage({ token, me }) {
-  const load = useCallback(() => listUsers(token), [token]);
+  const [typed, setTyped] = useState(''); // what stands in the search field
+  const [search, setSearch] = useState(''); // what the list shows, after a pause in typing
+  const load = useCallback(() => listUsers(token, { search }), [token, search]);
   const { data, setData, error, tryAgain } = useLoaded(load);
   const [asked, setAsked] = useState(null); // the user in the dialog
   const [message, setMessage] = useState('');
+  const searchField = useRef(null);
+  const newestSearch = useRef(search);
   const list = useRef(null);
   const focusUser = useRef(null); // whose button gets the focus after the next render
 
@@ -33,6 +39,20 @@ export default function UsersPage({ token, me }) {
     list.current?.querySelector(`[data-user="${focusUser.current}"]`)?.focus();
     focusUser.current = null;
   }, [data, asked]);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setSearch(typed.trim()), TYPING_PAUSE_MS);
+    return () => clearTimeout(timer);
+  }, [typed]);
+
+  useEffect(() => {
+    newestSearch.current = search;
+  }, [search]);
+
+  function clearSearch() {
+    setTyped('');
+    searchField.current.focus();
+  }
 
   async function change(user, isSuspended) {
     setAsked(null);
@@ -54,7 +74,9 @@ export default function UsersPage({ token, me }) {
   async function showMore() {
     setMessage('');
     try {
-      const next = await listUsers(token, { page: data.page + 1 });
+      const next = await listUsers(token, { page: data.page + 1, search });
+      // Another search began while this one was on its way.
+      if (newestSearch.current !== search) return;
       focusUser.current = next.users[0]?.id;
       setData((old) => ({ ...next, users: [...old.users, ...next.users] }));
     } catch (err) {
@@ -64,8 +86,25 @@ export default function UsersPage({ token, me }) {
 
   return (
     <ReadingPage title="Users" lead={data && plural(data.total, 'account')}>
+      <Field
+        ref={searchField}
+        type="search"
+        label="Search by email"
+        maxLength={200}
+        value={typed}
+        onText={setTyped}
+      />
+      <p className="visually-hidden" role="status">
+        {data && search && `${plural(data.total, 'account')} found`}
+      </p>
       {error && <LoadProblem error={error} onTryAgain={tryAgain} />}
       {!data && !error && <p role="status">Loading…</p>}
+      {data?.total === 0 && (
+        <div className="no-match">
+          <p>No account matches.</p>
+          <Button onClick={clearSearch}>Clear search</Button>
+        </div>
+      )}
       {data && (
         <>
           <ul className="users" ref={list}>

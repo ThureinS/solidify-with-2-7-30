@@ -1,6 +1,7 @@
 const { randomUUID } = require('crypto');
 const { Prisma } = require('@prisma/client');
 const prisma = require('../lib/prisma');
+const { escapeLike } = require('../lib/escapeLike');
 const { AppError } = require('../middleware/errorHandler');
 const { parseDate, addDays, toDateString, daysBetween } = require('../lib/dates');
 const schedule = require('./schedule.service');
@@ -15,11 +16,6 @@ async function createItem(userId, { text, question, date, mode, finalIntervalDay
   return prisma.item.create({
     data: { userId, text, question, dateAdded, ...startState },
   });
-}
-
-// In a LIKE pattern % and _ mean "anything". Here they are normal letters.
-function escapeLike(searchText) {
-  return searchText.replace(/[\\%_]/g, '\\$&');
 }
 
 async function listItems(userId, { status, due, q, page, limit }) {

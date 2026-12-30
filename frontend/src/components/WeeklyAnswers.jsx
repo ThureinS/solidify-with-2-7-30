@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { addDays, formatDate } from '../dates';
+import { addDays, formatDate, formatDateWithYear } from '../dates';
 import Sheet from '../ui/Sheet';
 
 const WEEKS_SHOWN = 26;
@@ -78,7 +78,7 @@ export default function WeeklyAnswers({ weekly, today }) {
             {activeWeeks.map((week) => (
               <tr key={week.weekStart}>
                 <th scope="row">
-                  {formatDate(week.weekStart)} {week.weekStart.slice(0, 4)}
+                  {formatDateWithYear(week.weekStart)}
                 </th>
                 <td>{week.reviewed}</td>
                 <td>{week.skipped}</td>

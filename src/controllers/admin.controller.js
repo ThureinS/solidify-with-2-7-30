@@ -4,8 +4,8 @@ const { AppError } = require('../middleware/errorHandler');
 
 async function listUsers(req, res, next) {
   try {
-    const { page, limit } = req.validatedQuery;
-    const { users, total } = await adminService.listUsers({ page, limit });
+    const { q, page, limit } = req.validatedQuery;
+    const { users, total } = await adminService.listUsers({ q, page, limit });
     res.json({ users: users.map(toAuthUser), page, limit, total });
   } catch (err) {
     next(err);

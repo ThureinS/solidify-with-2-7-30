@@ -8,7 +8,8 @@ const AFTER_SENDING_MS = 500; // a second press in this time is a double click
 //
 // findError() returns { field, message } for a wrong field, or null. field is
 // the name of the input. onSend(fields) sends the form; when it throws, the
-// message of the error appears after problemStart.
+// message of the error appears after problemStart. If the error has a field, the
+// message stands at that field, as if findError had found it.
 export default function useForm({ findError, onSend, problemStart = '' }) {
   const [error, setError] = useState(null); // field is null when no field is wrong
   const [isBusy, setIsBusy] = useState(false);
@@ -29,7 +30,8 @@ export default function useForm({ findError, onSend, problemStart = '' }) {
       await onSend(fields);
       sentAt.current = performance.now();
     } catch (err) {
-      setError({ field: null, message: problemStart + problemText(err) });
+      setError({ field: err.field ?? null, message: problemStart + problemText(err) });
+      if (err.field) fields[err.field].focus();
     }
     setIsBusy(false);
   }

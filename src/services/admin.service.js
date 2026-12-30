@@ -1,17 +1,20 @@
 const prisma = require('../lib/prisma');
+const { escapeLike } = require('../lib/escapeLike');
 const { AppError } = require('../middleware/errorHandler');
 const { revokeAllRefreshTokensForUser } = require('./auth.service');
 const { DEMO_ACCOUNT_EMAIL } = require('../lib/demoAccount');
 
-async function listUsers({ page, limit }) {
+async function listUsers({ q, page, limit }) {
+  const where = q ? { email: { contains: escapeLike(q), mode: 'insensitive' } } : {};
   const [users, total] = await Promise.all([
     prisma.user.findMany({
+      where,
       // id: accounts of the same moment keep their order from page to page.
       orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
       skip: (page - 1) * limit,
       take: limit,
     }),
-    prisma.user.count(),
+    prisma.user.count({ where }),
   ]);
   return { users, total };
 }

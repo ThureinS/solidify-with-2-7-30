@@ -1,4 +1,4 @@
-import { daysBetween, formatDate, inDays, plural } from './dates';
+import { daysBetween, formatDateNear, inDays, plural } from './dates';
 
 // Questions about notes that more than one page asks.
 export function isDue(note, today) {
@@ -22,7 +22,7 @@ export function noteStatus(note, today) {
   const days = daysBetween(today, note.nextReviewDate);
   if (days < 0) return `${plural(-days, 'day')} late`;
   if (days === 0) return 'Due today';
-  return `${formatDate(note.nextReviewDate)}, ${inDays(days)}`;
+  return `${formatDateNear(note.nextReviewDate, today)}, ${inDays(days)}`;
 }
 
 // A long text gets smaller letters, so it does not fill the whole card.

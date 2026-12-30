@@ -1,4 +1,4 @@
-import { addDays, formatDate } from '../dates';
+import { addDays, formatDateNear } from '../dates';
 import { countByDate, isDue } from '../notes';
 import { afterReview, afterSkip, startOfLife } from './schedule';
 
@@ -131,7 +131,7 @@ function answer(state, remembered) {
   }
   return {
     ...next,
-    message: `Good. Again on ${formatDate(nextReviewDate)}.`,
+    message: `Good. Again on ${formatDateNear(nextReviewDate, state.today)}.`,
     landedOn: nextReviewDate,
     wentBack: false,
   };
@@ -154,7 +154,7 @@ function skip(state) {
     return {
       ...next,
       forgottenIds: state.forgottenIds.filter((id) => id !== note.id),
-      message: `Again on ${formatDate(note.nextReviewDate)}.`,
+      message: `Again on ${formatDateNear(note.nextReviewDate, state.today)}.`,
       landedOn: note.nextReviewDate,
     };
   }
@@ -190,7 +190,7 @@ export function newNote({ id, question, text, today }) {
 }
 
 function addNote(state, note) {
-  return change(state, { notes: [...state.notes, note] }, `Added for ${formatDate(note.nextReviewDate)}.`);
+  return change(state, { notes: [...state.notes, note] }, `Added for ${formatDateNear(note.nextReviewDate, state.today)}.`);
 }
 
 // A note that was not in the browser yet, for its own page.

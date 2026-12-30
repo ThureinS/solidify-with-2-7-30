@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { addMonths, daysOfMonth, emptyDaysBefore, monthOf } from '../frontend/src/dates.js';
+import { addMonths, daysOfMonth, emptyDaysBefore, formatDateNear, localDateOf, monthOf } from '../frontend/src/dates.js';
 
 describe('months of the calendar', () => {
   it('crosses a year in both directions', () => {
@@ -18,4 +18,24 @@ describe('months of the calendar', () => {
     expect(emptyDaysBefore('2026-11-01')).toBe(6); // a Sunday
     expect(emptyDaysBefore('2027-02-01')).toBe(0); // a Monday
   });
+});
+
+describe('a date as a text', () => {
+  const today = '2026-12-30';
+
+  it('has a year when it is more than half a year away', () => {
+    expect(formatDateNear('2026-01-03', today)).toBe('3 Jan 2026');
+    expect(formatDateNear('2028-02-01', today)).toBe('1 Feb 2028');
+  });
+
+  it('has no year when it is near, also over New Year', () => {
+    expect(formatDateNear('2027-01-03', today)).toBe('3 Jan');
+    expect(formatDateNear('2026-12-27', '2027-01-02')).toBe('27 Dec');
+  });
+});
+
+it('the date of a moment is the one on the clock of this computer', () => {
+  // Half past midnight here, whatever the time zone is.
+  const moment = new Date(2026, 11, 31, 0, 30).toISOString();
+  expect(localDateOf(moment)).toBe('2026-12-31');
 });

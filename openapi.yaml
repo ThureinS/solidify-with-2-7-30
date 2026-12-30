@@ -803,6 +803,17 @@ paths:
   /admin/users:
     get:
       summary: List all users (admin only)
+      parameters:
+        - name: q
+          in: query
+          description: Only the users with this text in their email; upper and lower case are the same
+          schema: { type: string, maxLength: 200 }
+        - name: page
+          in: query
+          schema: { type: integer, default: 1 }
+        - name: limit
+          in: query
+          schema: { type: integer, default: 20, maximum: 100 }
       responses:
         '200':
           description: A page of users

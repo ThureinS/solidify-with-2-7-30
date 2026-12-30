@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { changePassword, exportData } from '../api';
-import { formatDate, todayLocal } from '../dates';
+import { formatDateWithYear, localDateOf, todayLocal } from '../dates';
 import { PASSWORD_RULE, isGoodPassword } from '../password';
 import { problemText } from '../problemText';
 import Button from '../ui/Button';
@@ -25,9 +25,15 @@ function ChangePassword({ token, email, onNewTokens }) {
   }
 
   async function send() {
-    const { accessToken, refreshToken } = await changePassword(token, current, next);
+    let newTokens;
+    try {
+      newTokens = await changePassword(token, current, next);
+    } catch (err) {
+      if (err.code === 'INVALID_CREDENTIALS') err.field = 'current';
+      throw err;
+    }
     // The old tokens stopped working, on this device too.
-    onNewTokens(accessToken, refreshToken);
+    onNewTokens(newTokens.accessToken, newTokens.refreshToken);
     setCurrent('');
     setNext('');
     setAgain('');
@@ -116,10 +122,9 @@ function Download({ token }) {
 }
 
 export default function AccountPage({ token, user, onNewTokens, onSignOut }) {
-  const joined = user.createdAt.slice(0, 10);
   const lead = (
     <>
-      <b>{user.email}</b>, since {formatDate(joined)} {joined.slice(0, 4)}
+      <b>{user.email}</b>, since {formatDateWithYear(localDateOf(user.createdAt))}
     </>
   );
   return (

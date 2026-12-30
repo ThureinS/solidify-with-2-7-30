@@ -69,7 +69,7 @@ size gets the layout of a small window.
 | Button | `<Button>` | a frame, no fill; `to` makes it a link |
 | Quiet button | `<Button kind="quiet">` | the second choice next to a main button |
 | Text field | `<Field>` | the label is inside while empty, on the frame with the focus or a text |
-| Form | `useForm` | checks the fields, goes to the first wrong one, sends once |
+| Form | `useForm` | checks the fields, goes to the first wrong one, sends once; an error of the server can name its field too |
 | Problem | `<Problem>` | what is wrong with the whole form; one field says it with `error` |
 | Choice bar | `<ChoiceBar>` | a few choices, exactly one is picked |
 | Checkbox | `<Checkbox>` | on or off |

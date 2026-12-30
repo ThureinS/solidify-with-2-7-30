@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { addDays, daysBetween, formatDate, formatDateOrToday } from '../dates';
+import { addDays, daysBetween, formatDateNear, formatDateOrToday } from '../dates';
 import { recallAfter } from '../review/fsrs';
 import Sheet from '../ui/Sheet';
 
@@ -39,7 +39,7 @@ export default function MemoryCurve({ note, today }) {
           </span>
         ))}
         <span className="plot-next" style={{ left: `${left(daysToNext)}%` }}>
-          <span>Next {formatDate(nextReviewDate)}</span>
+          <span>Next {formatDateNear(nextReviewDate, today)}</span>
         </span>
         <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
           <polyline points={line} />
@@ -57,7 +57,7 @@ export default function MemoryCurve({ note, today }) {
       />
       <p className="plot-ends">
         <small>Last answer</small>
-        <small>{formatDate(addDays(lastReviewDate, lastDay))}</small>
+        <small>{formatDateNear(addDays(lastReviewDate, lastDay), today)}</small>
       </p>
     </Sheet>
   );
