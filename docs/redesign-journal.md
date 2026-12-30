@@ -604,7 +604,7 @@ Each entry has these parts, where there is something to say:
 - Emails are saved in small letters from now on. Old rows stay as they are: signing in looks for the exact email first. So no migration of live data.
 - When loading fails, the page is hidden and not removed. React keeps the state of a component only while it is on the page.
 
-**Checked**: 188 unit tests (5 new, for the session), 25 with a database (2 new, for emails), lint, 34 browser tests (4 new) and scripts in Brave for the fixes. After the tests one CSS rule changed again (the small boxes 2, 7, 30 at 320 px); that was only looked at. Not checked: a real phone, Safari on a Mac, VoiceOver, a real password manager.
+**Checked**: 189 unit tests (6 new, for the session), 25 with a database (2 new, for emails), lint, 34 browser tests (4 new) and scripts in Brave for the fixes. After the tests one CSS rule changed again (the small boxes 2, 7, 30 at 320 px); that was only looked at. Not checked: a real phone, Safari on a Mac, VoiceOver, a real password manager.
 
 **Known, not changed**
 - After "Forgot" the tab says 6 notes and the group "Today" in All notes 5: the forgotten note already has its next date.
@@ -613,6 +613,7 @@ Each entry has these parts, where there is something to say:
 
 **Went wrong**
 - "7 days later" in "How it works" was reported as wrong. It is right: the days count from the last answer. A report has to be checked before the fix.
+- The new code for the session had a hole, found by an automatic review after the push of `redesign`: someone who signed out while a new token was on its way was signed in again. Now the app looks once more after the wait, and gives the new token back.
 - A fix for big letters made the boxes 2, 7, 30 too wide at 320 px. Only the second look at all sizes showed it.
 
 **Explain it yourself**

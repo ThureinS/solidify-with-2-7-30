@@ -58,6 +58,23 @@ describe('an access token that is too old', () => {
     expect(refreshes()).toBe(0);
   });
 
+  it('does not bring the session back after a sign-out in the meantime', async () => {
+    let answerNow;
+    const refresh = new Promise((resolve) => (answerNow = resolve));
+    server({ refresh });
+    const request = getItem(OLD, 'a');
+    await vi.waitFor(() => expect(fetch).toHaveBeenCalledTimes(2)); // the refresh is on its way
+    store = {};
+    answerNow(answer(200, { accessToken: NEW, refreshToken: 'r2' }));
+    await expect(request).rejects.toThrow();
+    expect(onTokensRefreshed).not.toHaveBeenCalled();
+    // The new token is given back, so nobody can use it.
+    expect(fetch).toHaveBeenLastCalledWith(
+      expect.stringMatching(/logout$/),
+      expect.objectContaining({ body: JSON.stringify({ refreshToken: 'r2' }) }),
+    );
+  });
+
   it('is never replaced by the token of another person', async () => {
     server({ refresh: answer(200, {}) });
     store.token = tokenOf('two', 1);

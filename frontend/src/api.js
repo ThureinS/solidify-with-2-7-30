@@ -76,6 +76,12 @@ async function askForNewTokens(oldToken) {
     body: JSON.stringify({ refreshToken }),
   });
   const data = await res.json();
+  // Signed out, or signed in as somebody else, while we waited: this answer
+  // must not bring the old session back, nor end the new one.
+  if (getRefreshToken() !== refreshToken) {
+    if (res.ok) logout(data.refreshToken).catch(() => {});
+    throw new Error('The session changed');
+  }
   if (res.status === 401) throw endSession(SESSION_ENDED);
   if (!res.ok) throw errorOf(res, data);
   onTokensRefreshed(data.accessToken, data.refreshToken);
