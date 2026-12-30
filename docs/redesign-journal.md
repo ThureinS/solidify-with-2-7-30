@@ -621,3 +621,18 @@ Each entry has these parts, where there is something to say:
 2. What is the difference between "the server says no" and "the server did not answer", and why must the app treat them differently?
 3. Why does the server end the session when it sees the same refresh token twice?
 4. Why does a text in a form disappear when React removes the page, and not when CSS hides it?
+
+## 2026-12-30: The QA fixes are live (`5a9f1a1`), and a forgotten picture
+
+**Did, in this order**
+1. Thurein said yes. Pushed `redesign`, waited for CI (API and browser tests green), then moved `main` forward to the same commit and pushed it. Vercel built both projects.
+2. Opened all eight pages of the live site at 1440 and 390 px: no error, no sideways scroll. A double click does not answer a card any more. The API answers, and it says no to a wrong refresh token.
+3. Looked at the picture of a shared link. It still had the old title "Review after 2, 7 and 30 days". Drew it again with `scripts/share-picture.mjs`.
+
+**Checked**: only as a visitor. Nobody signed in on the live site, because tests stay on the local database.
+
+**Went wrong**: the title was changed, but not the picture that shows it. No test compares the two. After a change of the first page, run the script for the picture.
+
+**Explain it yourself**
+1. Why does `main` move only after CI is green on `redesign`, when both have the same commit?
+2. Which other things show a text of the page, but are not made from it by themselves?
